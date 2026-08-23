@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gia Đình Hạnh Phúc Trong Thời Kỳ Quá Độ</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%235b5bd6'/><path d='M8 24V14l8-6 8 6v10' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/></svg>">
+<style>
+  .home { min-height: 100dvh; display: grid; place-items: center; padding: 30px 24px; }
+  .home-inner { max-width: 720px; width: 100%; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 8px 16px 8px 9px; border-radius: 999px; margin-bottom: 22px;
+    background: var(--glass); border: 1px solid rgba(255, 255, 255, .9);
+    box-shadow: var(--sh-2), var(--edge);
+    font-size: .74rem; font-weight: 700; color: var(--ink-2);
+    animation: floatUp .55s var(--ease) both;
+  }
+  .badge i {
+    width: 26px; height: 26px; border-radius: 9px; background: var(--grad);
+    display: grid; place-items: center; box-shadow: var(--glow);
+  }
+
+  .home h1 {
+    font-size: clamp(2.1rem, 6vw, 3.5rem); line-height: 1.22; letter-spacing: -.035em;
+    margin: 0 0 16px; animation: floatUp .6s .06s var(--ease) both;
+  }
+  .home h1 em {
+    font-style: normal;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .home .sub {
+    color: var(--ink-2); font-size: 1.04rem; margin: 0 0 34px;
+    line-height: 1.7; max-width: 54ch;
+    animation: floatUp .6s .12s var(--ease) both;
+  }
+
+  .choices { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; perspective: 1200px; }
+  .choice {
+    position: relative; isolation: isolate; display: block; text-decoration: none;
+    padding: 26px 24px; border-radius: var(--r-lg); color: var(--ink);
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, .9);
+    box-shadow: var(--sh-2), var(--edge);
+    transition: transform .4s var(--spring), box-shadow .4s var(--ease);
+    animation: pop .6s var(--spring) both;
+  }
+  .choice:nth-child(1) { animation-delay: .18s }
+  .choice:nth-child(2) { animation-delay: .26s }
+  .choice::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: radial-gradient(110% 78% at 50% 116%, var(--t) 0%, transparent 66%);
+    opacity: .55; transition: opacity .35s;
+  }
+  .choice:hover { transform: translateY(-7px) rotateX(5deg); box-shadow: var(--sh-4), var(--edge); }
+  .choice:hover::before { opacity: 1; }
+  .choice .ic {
+    width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center;
+    background: var(--g); margin-bottom: 18px;
+    box-shadow: 0 8px 22px var(--t), inset 0 1px 0 rgba(255, 255, 255, .5);
+  }
+  .choice b { display: block; font-size: 1.16rem; font-weight: 750; letter-spacing: -.02em; margin-bottom: 6px; }
+  .choice span { font-size: .88rem; color: var(--ink-2); line-height: 1.55; }
+  .c-host { --t: rgba(124, 92, 255, .3); --g: linear-gradient(135deg, #5b5bd6, #a78bfa); }
+  .c-play { --t: rgba(6, 182, 212, .28); --g: linear-gradient(135deg, #0284c7, #22d3ee); }
+
+  .foot {
+    margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--hair);
+    font-size: .8rem; color: var(--ink-3); line-height: 1.8;
+    animation: floatUp .6s .34s var(--ease) both;
+  }
+  .keys { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .keys i {
+    font-style: normal; font-weight: 750; font-size: .74rem;
+    padding: 5px 12px; border-radius: 999px; background: var(--solid);
+    border: 1px solid var(--hair); box-shadow: var(--sh-1);
+  }
+  .k-eco { color: var(--eco) } .k-hap { color: var(--hap) } .k-edu { color: var(--edu) }
+
+  @media (max-width: 560px) { .choices { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="home">
+  <div class="home-inner">
+    <span class="badge">
+      <i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10l8-6 8 6v10"/></svg></i>
+      MLN131 · Chương 7 · Trò chơi ôn tập
+    </span>
+
+    <h1>Gia Đình Hạnh Phúc<br>Trong <em>Thời Kỳ Quá Độ</em></h1>
+
+    <p class="sub">
+      Mỗi đội điều hành một gia đình qua 15 tình huống. Điểm chung cuộc lấy theo
+      <b>chỉ số thấp nhất</b> — gia đình chỉ mạnh bằng mặt yếu nhất của nó.
+    </p>
+
+    <div class="choices">
+      <a class="choice c-host" href="/host">
+        <span class="ic">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M8 21h8M12 17v4"/>
+          </svg>
+        </span>
+        <b>Tôi là người dẫn</b>
+        <span>Tạo phòng và chiếu lên màn hình lớn</span>
+      </a>
+      <a class="choice c-play" href="/play">
+        <span class="ic">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>
+          </svg>
+        </span>
+        <b>Tôi là đội chơi</b>
+        <span>Nhập mã phòng 4 ký tự để tham gia</span>
+      </a>
+    </div>
+
+    <p class="foot">
+      <span class="keys">
+        <i class="k-eco">Kinh tế</i>
+        <i class="k-hap">Hạnh phúc</i>
+        <i class="k-edu">Giáo dục</i>
+      </span>
+      Nguồn: Giáo trình Chủ nghĩa xã hội khoa học (2021), tr.239–268
+    </p>
+  </div>
+</div>
+</body>
+</html>

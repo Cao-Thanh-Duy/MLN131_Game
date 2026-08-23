@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vào phòng — Gia Đình Hạnh Phúc</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%235b5bd6'/><rect x='11' y='6' width='10' height='20' rx='3' fill='none' stroke='%23fff' stroke-width='2.4'/></svg>">
+<style>
+  body { display: flex; flex-direction: column; min-height: 100dvh; }
+  .phone { flex: 1; display: flex; flex-direction: column; padding: 14px; max-width: 620px; margin: 0 auto; width: 100%; }
+
+  /* Thanh trên: viên thuốc kính nổi */
+  .topline {
+    display: flex; align-items: center; gap: 10px;
+    font-size: .8rem; font-weight: 650; color: var(--ink-2);
+    margin-bottom: 14px; padding: 10px 16px; border-radius: 999px;
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, .9);
+    box-shadow: var(--sh-2), var(--edge);
+  }
+  .topline #who { color: var(--ink); font-weight: 750; }
+  .topline #roundLbl { font-variant-numeric: tabular-nums; color: var(--ink-3); }
+  .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--warm); flex: 0 0 auto; }
+  .dot.on  { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .2); }
+  .dot.off { background: #e11d48; box-shadow: 0 0 0 3px rgba(225, 29, 72, .2); }
+
+  label.fld {
+    display: block; font-size: .64rem; font-weight: 800; color: var(--ink-3);
+    letter-spacing: .16em; text-transform: uppercase; margin-bottom: 7px;
+  }
+  input[type=text] {
+    width: 100%; padding: 15px 16px; font-size: 1.02rem; font-family: inherit;
+    color: var(--ink); background: var(--sunk);
+    border: 1px solid var(--hair); border-radius: var(--r); outline: none; margin-bottom: 18px;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  input[type=text]:focus {
+    background: #fff; border-color: var(--p2);
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, .16);
+  }
+  #inCode {
+    text-transform: uppercase; letter-spacing: .3em; font-weight: 800;
+    text-align: center; font-size: 1.5rem; font-variant-numeric: tabular-nums;
+  }
+
+  .opts-phone { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; flex: 1; align-content: stretch; }
+  .opts-phone .opt {
+    flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; min-height: 0; font-size: .92rem; padding: 14px 11px; gap: 10px;
+  }
+  /* Viên chữ cái là thứ DUY NHẤT phân biệt 4 phương án trên nền thẻ trắng —
+     đừng ẩn nó đi, đội sẽ không biết mình đang bấm phương án nào. */
+  .opts-phone .opt .kk { width: 42px; height: 42px; font-size: 1.1rem; border-radius: 14px; }
+  .opts-phone .opt .shape { display: none; }
+
+  .qbox { margin-bottom: 16px; }
+  .qbox h2 { margin: 12px 0 7px; font-size: 1.16rem; line-height: 1.35; }
+  .qbox p { margin: 0; font-size: .88rem; color: var(--ink-2); line-height: 1.65; }
+
+  .big { text-align: center; padding: 26px 10px; }
+  .big h2 { margin: 18px 0 7px; font-size: 1.34rem; }
+  .big p { margin: 0; color: var(--ink-2); line-height: 1.65; font-size: .92rem; }
+
+  .err {
+    color: #9f1239; background: rgba(225, 29, 72, .09);
+    border: 1px solid rgba(225, 29, 72, .28);
+    padding: 12px 15px; border-radius: var(--r); font-weight: 600; font-size: .87rem; margin-bottom: 16px;
+  }
+
+  .statsrow { margin-top: auto; padding-top: 16px; }
+  .rankline {
+    text-align: center; color: var(--ink-3); font-weight: 700;
+    margin: 14px 0 0; font-size: .88rem; font-variant-numeric: tabular-nums;
+  }
+
+  .lessonwrap { max-height: 38vh; overflow-y: auto; }
+  @media (min-width: 620px) { .opts-phone .opt { min-height: 122px; } }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="topline">
+    <span id="who">—</span>
+    <span class="spacer"></span>
+    <span id="roundLbl"></span>
+    <i id="dot" class="dot"></i>
+  </div>
+
+  <!-- ═══ VÀO PHÒNG ═══ -->
+  <section id="scJoin" class="card floatUp">
+    <div class="eyebrow">MLN131 · Chương 7</div>
+    <h1 style="font-size:1.3rem">Gia Đình Hạnh Phúc</h1>
+    <hr class="rule">
+    <div id="joinErr" class="err hidden"></div>
+    <label class="fld" for="inCode">Mã phòng</label>
+    <input type="text" id="inCode" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" inputmode="text">
+    <label class="fld" for="inName">Tên đội</label>
+    <input type="text" id="inName" maxlength="24" placeholder="VD: Đội 1 — Tổ ấm" autocomplete="off">
+    <button id="btnJoin" class="btn btn-primary" style="width:100%">Vào phòng</button>
+  </section>
+
+  <!-- ═══ CHỜ ═══ -->
+  <section id="scWait" class="hidden big">
+    <div class="mark ok" id="waitIcon">✓</div>
+    <h2 id="waitTitle">Đã vào phòng</h2>
+    <p id="waitText">Nhìn lên màn hình lớn và chờ người dẫn bắt đầu.</p>
+    <div class="card statsrow" id="waitStats" style="margin-top:24px"></div>
+  </section>
+
+  <!-- ═══ TRẢ LỜI ═══ -->
+  <section id="scAnswer" class="hidden" style="display:flex;flex-direction:column;flex:1">
+    <div class="qbox">
+      <span id="pTag" class="pill">Tình huống</span>
+      <h2 id="pTitle">—</h2>
+      <p id="pText">—</p>
+    </div>
+    <div class="opts-phone stagger" id="pOptions"></div>
+    <p id="pStatus" class="rankline"></p>
+  </section>
+
+  <!-- ═══ KẾT QUẢ VÒNG ═══ -->
+  <section id="scResult" class="hidden" style="display:flex;flex-direction:column;flex:1">
+    <div class="big" style="padding:14px 6px">
+      <div class="mark" id="resIcon">—</div>
+      <h2 id="resTitle">—</h2>
+      <p id="resSub"></p>
+    </div>
+    <div class="card" id="resStats" style="margin-bottom:14px;padding:16px"></div>
+    <div class="lessonwrap"><div class="lesson" id="resLesson"></div></div>
+    <p class="rankline" id="resRank"></p>
+  </section>
+
+  <!-- ═══ KẾT THÚC ═══ -->
+  <section id="scEnd" class="hidden big">
+    <div class="mark big gold" id="endIcon">—</div>
+    <h2 id="endTitle">Kết thúc</h2>
+    <p id="endSub"></p>
+    <div class="card statsrow" id="endStats" style="margin-top:22px"></div>
+  </section>
+
+</div>
+<script src="/eventfx.js"></script>
+<script src="/play.js"></script>
+</body>
+</html>

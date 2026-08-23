@@ -1,0 +1,218 @@
+# 🏠 Gia Đình Hạnh Phúc Trong Thời Kỳ Quá Độ
+
+Trò chơi ôn tập **Chương 7 — Vấn đề gia đình trong thời kỳ quá độ lên chủ nghĩa xã hội** (MLN131).
+Người dẫn tạo phòng trên máy chiếu, 8 đội dùng điện thoại quét QR để vào chơi.
+
+---
+
+## 1. Chạy thử trên máy mình
+
+Cần cài **Node.js 18 trở lên** ([nodejs.org](https://nodejs.org)).
+
+```bash
+npm install
+npm start
+```
+
+Mở trình duyệt:
+
+| Vai trò | Địa chỉ |
+|---|---|
+| Người dẫn (máy chiếu) | http://localhost:3000/host |
+| Đội chơi | http://localhost:3000/play |
+
+Muốn điện thoại vào được khi chạy local: điện thoại phải **cùng wifi** với máy tính, rồi vào
+`http://<IP-máy-tính>:3000/play` (xem IP bằng lệnh `ipconfig` trên Windows).
+
+---
+
+## 2. Đưa lên mạng bằng Render (miễn phí)
+
+**Bước 1 — Đẩy code lên GitHub**
+
+```bash
+git init
+git add .
+git commit -m "Game Gia Dinh Hanh Phuc"
+git branch -M main
+git remote add origin https://github.com/<tên-github>/<tên-repo>.git
+git push -u origin main
+```
+
+**Bước 2 — Tạo service trên Render**
+
+1. Vào [render.com](https://render.com), đăng nhập bằng tài khoản GitHub
+2. **New +** → **Web Service** → chọn repo vừa push
+3. Điền:
+
+   | Ô | Giá trị |
+   |---|---|
+   | Language | `Node` |
+   | Build Command | `npm install` |
+   | Start Command | `node server.js` |
+   | Instance Type | **Free** |
+
+4. **Create Web Service**, chờ khoảng 2–3 phút
+
+Xong, bạn có địa chỉ dạng `https://ten-cua-ban.onrender.com`.
+Vào `/host` để tạo phòng, mã QR sinh ra sẽ tự trỏ đúng về địa chỉ này.
+
+---
+
+## ⚠️ 3. Lưu ý quan trọng cho ngày thuyết trình
+
+**Gói Free của Render cho server ngủ sau 15 phút không có ai truy cập.**
+Lần đánh thức đầu tiên mất khoảng **1 phút** — trang sẽ quay vòng vòng.
+
+👉 **Hôm thuyết trình, mở trang `/host` trước giờ ít nhất 5 phút.** Khi góc phải màn hình hiện
+🟢 *Đã kết nối* là server đã tỉnh và sẽ chạy mượt suốt buổi.
+
+Checklist trước khi lên:
+
+- [ ] Mở `/host` sớm 5 phút, thấy đèn 🟢 Đã kết nối
+- [ ] Tạo phòng, thử vào bằng 1 điện thoại xem QR có hoạt động không
+- [ ] Nếu wifi trường yếu: bảo các đội dùng 4G, hoặc bật **chế độ thủ công** (mục 4)
+- [ ] Chuẩn bị 8 bảng giấy ghi A / B / C / D làm phương án dự phòng
+
+---
+
+## 4. Chế độ thủ công — phao cứu sinh khi mất mạng
+
+Nếu hôm đó mạng chết hoàn toàn, vẫn chơi được bình thường:
+
+1. Ở phòng chờ, bấm **“+ Thêm đội thủ công”** 8 lần để tạo 8 đội
+2. Tích vào ô **“Chế độ thủ công (host bấm hộ các đội)”**
+3. Vào game, các đội **giơ bảng A/B/C/D**, bạn bấm giúp trên màn hình
+
+Có thể bật/tắt chế độ này **giữa chừng** — ví dụ 5 đội có mạng, 3 đội rớt mạng thì vẫn xử lý được.
+
+**Phím tắt:** nhấn `Space` để chốt câu trả lời / sang vòng tiếp theo, khỏi phải rê chuột.
+
+**Bị nhắc giờ?** Nút **“🏁 Kết thúc ngay”** có mặt ở cả màn hình câu hỏi lẫn màn hình công bố.
+Bấm là nhảy thẳng tới bảng xếp hạng chung cuộc với số điểm hiện tại — vòng đang dở không được
+tính. Có hộp thoại xác nhận nên không sợ bấm nhầm.
+
+---
+
+## 5. Luật chơi
+
+Mỗi đội là một gia đình, bắt đầu với 3 chỉ số ở mức **50**:
+
+| | Chỉ số |
+|---|---|
+| 💰 | Kinh tế |
+| ❤️ | Hạnh phúc |
+| 📚 | Giáo dục |
+
+**15 vòng, khoảng 12–15 phút:**
+
+| Vòng | Loại | Cơ chế |
+|---|---|---|
+| 1, 2, 3 | Tình huống gia đình | Mỗi phương án cộng/trừ khác nhau lên 3 chỉ số. Không có phương án nào toàn thắng |
+| **4** | **Câu lý thuyết (event)** | Đúng → **+12 cả 3 chỉ số** |
+| 5, 6, 7 | Tình huống | |
+| **8** | **Câu lý thuyết (event)** | |
+| 9, 10, 11 | Tình huống | |
+| **12** | **Câu lý thuyết (event)** | |
+| 13, 14, 15 | **Case gia đình ông Hùng** | Hệ số ×3 — đúng mỗi câu **+15 cả 3 chỉ số** |
+
+**Cách tính điểm:**
+
+```
+Điểm = chỉ số THẤP NHẤT × 3      ← không phải tổng, cũng không phải trung bình
+```
+
+**Gia đình chỉ mạnh bằng mặt yếu nhất của nó.** Nâng chỉ số đang cao thì điểm không nhúc nhích;
+muốn lên hạng phải cứu đúng cái đang tụt lại. Ví dụ:
+
+| Đội | 💰 | ❤️ | 📚 | Tổng | Yếu nhất | **Điểm** |
+|---|---|---|---|---|---|---|
+| A | 15 | 74 | 125 | 214 | 💰 15 | **45** |
+| B | 44 | 46 | 83 | 173 | 💰 44 | **132** ✅ |
+| C | 48 | 33 | 52 | 133 | ❤️ 33 | **99** ✅ |
+
+Đội A tổng cao nhất bảng (214) nhưng xếp **bét** vì bỏ đói kinh tế. Đội C tổng thấp nhất (133)
+vẫn vượt được A — phản ánh đúng tinh thần *"phát triển toàn diện, tiến bộ, hạnh phúc và bền
+vững"* của giáo trình.
+
+Màn hình kết quả chỉ rõ chỉ số nào đang là mắt xích yếu, để đội biết phải cứu cái gì.
+Nếu hai đội hoà điểm thì đội có tổng 3 chỉ số cao hơn đứng trên.
+
+**Câu sự kiện có hiệu ứng riêng:** các vòng lý thuyết (4, 8, 12) và lúc mở màn phần case (vòng 13)
+sẽ chiếu một màn công bố toàn màn hình có bắn pháo hoa trước khi hiện câu hỏi. Đồng hồ chỉ bắt
+đầu chạy sau khi màn này tắt nên các đội không bị mất giây trả lời nào. Suốt vòng đó, màn hình
+giữ viền vàng để cả lớp còn nhận ra đây là câu ăn điểm lớn.
+
+---
+
+## 6. Sửa nội dung câu hỏi
+
+Toàn bộ nội dung nằm trong **một file duy nhất: `game-data.js`**. Không cần đụng vào code khác.
+
+```js
+{
+  type: 'situation',              // 'situation' | 'theory' | 'case'
+  tag: 'Chăm sóc người cao tuổi', // nhãn nhỏ hiện trên màn hình
+  seconds: 30,                    // thời gian trả lời
+  title: 'Tiêu đề ngắn',
+  text: 'Nội dung tình huống…',
+  options: [
+    // Vòng tình huống: e = [kinh tế, hạnh phúc, giáo dục]
+    { key: 'A', text: 'Phương án A', e: [5, -12, -5] },
+    // Vòng lý thuyết / case: đánh dấu đáp án đúng
+    { key: 'B', text: 'Phương án B', correct: true }
+  ],
+  best: 'C',                      // (tuỳ chọn) phương án tối ưu, hiện vương miện 👑
+  lesson: 'Phần liên hệ giáo trình. Dùng **chữ đậm** và > để trích dẫn.'
+}
+```
+
+Sửa xong thì `git push`, Render tự deploy lại sau khoảng 2 phút.
+
+Muốn đổi số vòng thì chỉ cần thêm/bớt phần tử trong mảng `ROUNDS` — code tự chạy theo,
+không phải sửa gì thêm.
+
+---
+
+## 7. Cấu trúc file
+
+```
+├─ server.js         Server: HTTP + WebSocket, luật chơi, chấm điểm
+├─ game-data.js      ★ TOÀN BỘ NỘI DUNG CÂU HỎI — sửa ở đây
+├─ package.json
+├─ test-sim.js       Test tự động (giả lập 1 host + 8 đội)
+├─ shots.js          Chụp ảnh màn hình để kiểm tra giao diện
+│                    (cần cài thêm: npm i -D playwright)
+└─ public/
+   ├─ index.html     Trang chủ: chọn vai Host hay Đội chơi
+   ├─ host.html      Màn hình máy chiếu
+   ├─ host.js
+   ├─ play.html      Màn hình điện thoại
+   ├─ play.js
+   └─ style.css
+```
+
+Chạy test bất cứ lúc nào để chắc chắn không hỏng gì:
+
+```bash
+npm start          # cửa sổ 1
+node test-sim.js   # cửa sổ 2
+```
+
+---
+
+## 8. Vài chi tiết kỹ thuật đã xử lý sẵn
+
+- **Chống gian lận** — đáp án đúng và bảng điểm cộng/trừ **không bao giờ** được gửi xuống điện
+  thoại trong lúc đang hỏi. Học sinh có mở DevTools cũng không thấy được đáp án.
+- **Tự vào lại** — điện thoại khoá màn hình hoặc rớt wifi sẽ tự động vào lại đúng đội cũ, giữ
+  nguyên điểm (lưu token trong `localStorage`).
+- **Heartbeat 25 giây** — chống proxy của trường tự cắt kết nối để lâu không hoạt động.
+- **Host F5 không mất phòng** — mã phòng lưu trong `sessionStorage`, tải lại trang là khôi phục.
+- **Không trả lời bị phạt nhẹ** ở vòng tình huống (−3 💰 / −5 ❤️ / −3 📚) để các đội không
+  ngồi im chờ xem đội khác chọn gì.
+- Chỉ số bị chặn trong khoảng **0–200**, không âm và không phi mã.
+
+---
+
+*Nguồn nội dung: Giáo trình Chủ nghĩa xã hội khoa học (2021), Chương 7, tr.239–268.*

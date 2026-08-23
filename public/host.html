@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Màn hình dẫn — Gia Đình Hạnh Phúc</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%235b5bd6'/><path d='M8 24V14l8-6 8 6v10' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/></svg>">
+<style>
+  /* ---- THANH TRÊN: viên thuốc nổi, tách khỏi mép trang ---- */
+  .topbar {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    width: calc(100% - 40px); max-width: 1460px; margin: 16px auto 0;
+    padding: 12px 14px 12px 20px; flex: 0 0 auto;
+    background: var(--glass);
+    backdrop-filter: blur(22px) saturate(1.6);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 999px;
+    box-shadow: var(--sh-3), var(--edge);
+    animation: floatUp .6s var(--ease) both;
+  }
+  .logo {
+    width: 40px; height: 40px; border-radius: 13px; flex: 0 0 auto;
+    background: var(--grad); display: grid; place-items: center;
+    box-shadow: var(--glow), inset 0 1px 0 rgba(255, 255, 255, .5);
+  }
+  .brand { line-height: 1.15; }
+  .brand b { font-size: 1rem; font-weight: 750; letter-spacing: -.02em; }
+  .brand small {
+    display: block; font-size: .62rem; font-weight: 800; letter-spacing: .14em;
+    color: var(--ink-3); text-transform: uppercase; margin-top: 2px;
+  }
+  .codechip {
+    font-weight: 800; letter-spacing: .26em; font-size: 1rem;
+    padding: 9px 18px; border-radius: 999px;
+    background: var(--grad); color: #fff; box-shadow: var(--glow);
+  }
+  .conn {
+    display: flex; align-items: center; gap: 8px; font-size: .78rem;
+    color: var(--ink-2); font-weight: 600;
+    padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .7);
+    border: 1px solid var(--hair);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--warm); flex: 0 0 auto; }
+  .dot.on  { background: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, .18); }
+  .dot.off { background: #e11d48; box-shadow: 0 0 0 4px rgba(225, 29, 72, .18); }
+
+  /* ---- PHÒNG CHỜ ---- */
+  .lobby-grid { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 22px; align-items: start; }
+  .joinbox { text-align: center; }
+  .bigcode {
+    font-size: clamp(2.9rem, 8vw, 4.9rem); font-weight: 800; letter-spacing: .12em;
+    line-height: 1; margin: 6px 0 4px; font-variant-numeric: tabular-nums;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .qrwrap {
+    display: inline-block; padding: 12px; border-radius: var(--r);
+    background: var(--solid); box-shadow: var(--sh-2), var(--edge);
+    border: 1px solid var(--hair); margin: 14px 0 12px;
+    animation: bob 5s var(--ease) infinite;
+  }
+  @keyframes bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+  .qrwrap img { width: 100%; max-width: 240px; display: block; border-radius: 8px; }
+  .joinurl {
+    font-size: .98rem; font-weight: 700; word-break: break-all;
+    background: var(--grad-2); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hint { color: var(--ink-3); font-size: .82rem; line-height: 1.6; }
+
+  .teamgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .team {
+    background: var(--solid); border: 1px solid var(--hair); border-radius: var(--r);
+    padding: 13px 15px; display: flex; align-items: center; gap: 11px; position: relative;
+    box-shadow: var(--sh-1), var(--edge);
+    transition: transform .34s var(--spring), box-shadow .34s var(--ease);
+  }
+  .team:hover { transform: translateY(-3px); box-shadow: var(--sh-3), var(--edge); }
+  .team .av {
+    font-size: 1.4rem; line-height: 1; width: 38px; height: 38px; flex: 0 0 auto;
+    display: grid; place-items: center; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(124, 92, 255, .14), rgba(6, 182, 212, .12));
+  }
+  .team .nm { font-weight: 700; font-size: .94rem; line-height: 1.25; word-break: break-word; }
+  .team .sc { font-size: .72rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .team .x {
+    position: absolute; top: 6px; right: 8px; background: none; color: #c8cbe0;
+    font-size: .95rem; line-height: 1; padding: 3px 5px; border-radius: 8px;
+  }
+  .team .x:hover { background: rgba(225, 29, 72, .1); color: var(--bad); }
+  .team.answered {
+    border-color: rgba(5, 150, 105, .45);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, .12), var(--sh-1), var(--edge);
+  }
+  .team.off { opacity: .45; }
+  .empty { color: var(--ink-3); text-align: center; padding: 34px 12px; line-height: 1.75; font-size: .9rem; }
+
+  /* ---- CÂU HỎI ---- */
+  .qhead { display: flex; align-items: center; gap: 24px; margin-bottom: 18px; flex-wrap: wrap; }
+  .qhead .grow { flex: 1; min-width: 240px; }
+  .qtitle { font-size: clamp(1.4rem, 2.6vw, 2.15rem); margin: 11px 0 0; line-height: 1.3; }
+  .qtext {
+    font-size: clamp(1rem, 1.4vw, 1.18rem); line-height: 1.65; margin: 14px 0 22px;
+    color: var(--ink-2); max-width: 106ch;
+  }
+  .counter {
+    text-align: center; padding: 10px 18px; border-radius: var(--r);
+    background: var(--solid); border: 1px solid var(--hair); box-shadow: var(--sh-1), var(--edge);
+  }
+  .counter b {
+    font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.03em;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .counter small {
+    display: block; font-size: .6rem; font-weight: 800; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-3); margin-top: 2px;
+  }
+
+  /* ---- CÔNG BỐ ---- */
+  .revealcols { display: grid; grid-template-columns: 1.28fr 1fr; gap: 22px; align-items: start; }
+  .opt .efxwrap { margin-left: auto; display: flex; gap: 5px; flex-direction: column; align-items: flex-end; }
+
+  .mini { display: flex; gap: 5px; flex-wrap: wrap; }
+  .mini span {
+    font-size: .73rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    background: var(--sunk); white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .mini .e { color: var(--eco); } .mini .h { color: var(--hap); } .mini .d { color: var(--edu); }
+  table.rank td .noans { color: var(--bad); white-space: nowrap; font-size: .74rem; font-weight: 700; }
+  .scorebig {
+    font-weight: 800; font-size: 1.15rem; letter-spacing: -.02em;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .rankwhy { margin: 0 0 14px; color: var(--ink-3); font-size: .8rem; line-height: 1.6; }
+
+  /* ---- BỤC TRAO GIẢI ---- */
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 20px; margin: 18px 0 22px; }
+  .pod { text-align: center; }
+  .pod .av {
+    font-size: 2rem; line-height: 1; width: 54px; height: 54px; margin: 0 auto;
+    display: grid; place-items: center; border-radius: 20px;
+    background: var(--solid); box-shadow: var(--sh-2), var(--edge); border: 1px solid var(--hair);
+  }
+  .pod .col {
+    width: 160px; display: grid; place-items: center; margin-top: 12px;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    font-size: 2.3rem; font-weight: 800; color: var(--ink-3);
+    background: var(--solid); border: 1px solid var(--hair); border-bottom: none;
+    box-shadow: var(--sh-3), var(--edge);
+    animation: grow .7s var(--spring) both;
+  }
+  @keyframes grow { from { transform: scaleY(.3); transform-origin: bottom; opacity: 0 } to { transform: none; opacity: 1 } }
+  .pod.p1 .col {
+    height: 168px; background: var(--grad); color: #fff; border-color: transparent;
+    box-shadow: var(--glow), var(--edge); font-size: 2.9rem;
+  }
+  .pod.p2 .col { height: 126px; }
+  .pod.p3 .col { height: 94px; }
+  .pod .nm { font-weight: 700; margin-top: 10px; font-size: 1rem; }
+  .pod .sc { color: var(--ink-3); font-size: .85rem; font-variant-numeric: tabular-nums; }
+
+  /* ---- CHẾ ĐỘ THỦ CÔNG ---- */
+  .manualgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .mrow { background: var(--solid); border: 1px solid var(--hair); border-radius: var(--r); padding: 12px 14px; box-shadow: var(--sh-1), var(--edge); }
+  .mrow.done { border-color: rgba(5, 150, 105, .45); box-shadow: 0 0 0 3px rgba(5, 150, 105, .1), var(--sh-1); }
+  .mrow .nm { font-weight: 700; font-size: .88rem; margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
+  .mbtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .mb {
+    border-radius: 10px; padding: 10px 0; font-weight: 800; color: #fff; font-size: .9rem;
+    opacity: .42; transition: opacity .2s, transform .3s var(--spring);
+  }
+  .mb:hover { opacity: .8; transform: translateY(-2px); }
+  .mb.on { opacity: 1; transform: translateY(-2px); box-shadow: 0 5px 14px rgba(23, 26, 46, .2); }
+  .mb.A { background: linear-gradient(135deg, var(--a1), var(--a2)); }
+  .mb.B { background: linear-gradient(135deg, var(--b1), var(--b2)); }
+  .mb.C { background: linear-gradient(135deg, var(--c1o), var(--c2)); }
+  .mb.D { background: linear-gradient(135deg, var(--d1), var(--d2)); }
+
+  .controls {
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+    margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--hair);
+  }
+  .toggle {
+    display: flex; align-items: center; gap: 9px; color: var(--ink-2);
+    font-size: .85rem; font-weight: 600; cursor: pointer;
+    padding: 9px 16px; border-radius: 999px;
+    background: rgba(255, 255, 255, .66); border: 1px solid var(--hair);
+  }
+  .toggle input { width: 17px; height: 17px; accent-color: var(--p2); cursor: pointer; }
+
+  .banner {
+    background: linear-gradient(135deg, rgba(124, 92, 255, .12), rgba(6, 182, 212, .1));
+    border: 1px solid rgba(124, 92, 255, .3); color: var(--p1);
+    font-weight: 650; text-align: center;
+    padding: 12px; border-radius: var(--r); margin-bottom: 18px; font-size: .89rem;
+  }
+
+  /* Màn câu hỏi kéo giãn hết chiều cao màn hình, không để trống mảng dưới */
+  body { display: flex; flex-direction: column; min-height: 100dvh; }
+  .wrap { flex: 1; display: flex; flex-direction: column; width: 100%; }
+  #scQuestion:not(.hidden) { flex: 1; display: flex; flex-direction: column; }
+  #scQuestion #qOptions { flex: 1; align-content: stretch; }
+
+  /* Máy chiếu: chữ to hơn, phương án lấp đầy màn hình cho cả lớp nhìn rõ */
+  @media (min-width: 1100px) and (min-height: 700px) {
+    #scQuestion #qOptions .opt { min-height: 20vh; font-size: 1.32rem; }
+    #scQuestion #qOptions .opt .kk { width: 54px; height: 54px; font-size: 1.45rem; border-radius: 17px; }
+    #scQuestion #qOptions .opt .shape { font-size: 1.6rem; }
+    #scQuestion .qtext { font-size: 1.28rem; }
+    #scLobby .teamgrid { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); }
+  }
+
+  @media (max-width: 1000px) {
+    .lobby-grid, .revealcols { grid-template-columns: 1fr; }
+    .options { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Gradient dùng cho vòng đồng hồ đếm ngược -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="timerGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#5b5bd6"/><stop offset="55%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#06b6d4"/>
+  </linearGradient>
+</defs></svg>
+
+<div class="topbar">
+  <span class="logo">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M4 20V10l8-6 8 6v10"/><path d="M9.5 20v-6h5v6" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span class="brand"><b>Gia Đình Hạnh Phúc</b><small>MLN131 · Chương 7</small></span>
+  <span id="codeChip" class="codechip hidden">----</span>
+  <span class="spacer"></span>
+  <span id="roundLbl" class="pill hidden">Vòng 0/0</span>
+  <span class="conn"><i id="dot" class="dot"></i><span id="connTxt">Đang kết nối…</span></span>
+</div>
+
+<div class="wrap">
+
+  <!-- ═══ 0. TẠO PHÒNG ═══ -->
+  <section id="scSetup" class="card floatUp" style="max-width:560px;margin:7vh auto">
+    <div class="eyebrow">Màn hình người dẫn</div>
+    <h1 style="font-size:1.85rem">Tạo phòng chơi</h1>
+    <hr class="rule">
+    <p style="color:var(--ink-2);line-height:1.75;margin:0 0 26px">
+      Màn hình này chiếu lên máy chiếu. Sau khi tạo phòng, các đội dùng
+      điện thoại quét mã QR hiện trên màn hình để vào.
+    </p>
+    <button id="btnCreate" class="btn btn-primary" style="font-size:1.02rem">Tạo phòng mới</button>
+    <p id="setupErr" style="color:var(--bad);font-weight:700;margin:18px 0 0;font-size:.9rem"></p>
+  </section>
+
+  <!-- ═══ 1. PHÒNG CHỜ ═══ -->
+  <section id="scLobby" class="hidden">
+    <div class="lobby-grid">
+      <div class="card joinbox floatUp">
+        <div class="eyebrow">Mã phòng</div>
+        <div id="bigCode" class="bigcode">----</div>
+        <div class="qrwrap"><img id="qrImg" alt="Mã QR để vào phòng"></div>
+        <div class="hint">Quét mã QR, hoặc truy cập</div>
+        <div id="joinUrl" class="joinurl">—</div>
+      </div>
+
+      <div class="card floatUp" style="animation-delay:.1s">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px">
+          <div>
+            <div class="eyebrow" style="margin:0">Danh sách</div>
+            <h2 style="margin:3px 0 0;font-size:1.22rem">Các đội đã vào <span id="teamCount" style="color:var(--ink-3);font-weight:500">(0)</span></h2>
+          </div>
+          <span class="spacer"></span>
+          <button id="btnAddTeam" class="btn btn-sm">+ Thêm đội thủ công</button>
+        </div>
+        <div id="teamGrid" class="teamgrid stagger"></div>
+        <div id="teamEmpty" class="empty">
+          Chưa có đội nào. Các đội quét mã QR bên trái để vào.<br>
+          <small>Nếu lớp không có mạng, bấm <b>“+ Thêm đội thủ công”</b> để tự tạo 8 đội và bật chế độ bấm hộ.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btnStart" class="btn btn-primary" disabled>Bắt đầu trò chơi</button>
+      <label class="toggle"><input type="checkbox" id="chkManual"> Chế độ thủ công (host bấm hộ các đội)</label>
+    </div>
+  </section>
+
+  <!-- ═══ 2. CÂU HỎI ═══ -->
+  <section id="scQuestion" class="hidden">
+    <div id="manualBanner" class="banner hidden">Chế độ thủ công đang bật — các đội giơ bảng, bạn bấm đáp án giúp bên dưới</div>
+    <div class="qhead">
+      <div class="timer" id="timerBox">
+        <svg width="92" height="92"><circle class="ring" cx="46" cy="46" r="40" fill="none" stroke-width="7"></circle>
+        <circle class="fill" id="timerFill" cx="46" cy="46" r="40" fill="none" stroke-width="7" stroke-dasharray="251.3" stroke-dashoffset="0"></circle></svg>
+        <b id="timerNum">30</b>
+      </div>
+      <div class="grow">
+        <span id="qTag" class="pill">Tình huống</span>
+        <h2 class="qtitle" id="qTitle">—</h2>
+      </div>
+      <div class="counter"><b id="qCount">0/0</b><small>đội đã chọn</small></div>
+    </div>
+    <p class="qtext" id="qText">—</p>
+    <div class="options stagger" id="qOptions"></div>
+
+    <div id="manualPanel" class="card hidden" style="margin-top:20px">
+      <div class="eyebrow">Bấm hộ</div>
+      <h3 style="margin:3px 0 14px;font-size:1rem">Chọn đáp án cho từng đội</h3>
+      <div class="manualgrid" id="manualGrid"></div>
+    </div>
+
+    <div class="controls">
+      <button id="btnReveal" class="btn btn-primary">Chốt &amp; công bố kết quả</button>
+      <span class="spacer"></span>
+      <button class="btn btn-end btn-sm">Kết thúc ngay</button>
+    </div>
+  </section>
+
+  <!-- ═══ 3. CÔNG BỐ KẾT QUẢ ═══ -->
+  <section id="scReveal" class="hidden">
+    <div class="qhead">
+      <div class="grow">
+        <span id="rTag" class="pill">Kết quả</span>
+        <h2 class="qtitle" id="rTitle">—</h2>
+      </div>
+    </div>
+    <div class="revealcols">
+      <div>
+        <div class="options stagger" id="rOptions" style="margin-bottom:18px"></div>
+        <div class="lesson floatUp" id="rLesson"></div>
+      </div>
+      <div class="card floatUp" style="animation-delay:.12s">
+        <div class="eyebrow">Sau vòng này</div>
+        <h3 style="margin:3px 0 12px;font-size:1.06rem">Bảng xếp hạng</h3>
+        <p class="rankwhy">
+          Điểm = <b>chỉ số thấp nhất × 3</b>. Gia đình chỉ mạnh bằng mặt yếu nhất của nó —
+          nâng chỉ số đang tụt lại mới lên hạng, dồn vào chỉ số đã cao thì vô ích.
+        </p>
+        <table class="rank">
+          <thead><tr><th>#</th><th>Đội</th><th>Chỉ số</th><th style="text-align:right">Điểm</th></tr></thead>
+          <tbody id="rankBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="btnNext" class="btn btn-primary">Vòng tiếp theo</button>
+      <span class="spacer"></span>
+      <button class="btn btn-end btn-sm">Kết thúc ngay</button>
+    </div>
+  </section>
+
+  <!-- ═══ 4. KẾT THÚC ═══ -->
+  <section id="scOver" class="hidden">
+    <div style="text-align:center;margin-top:8px" class="floatUp">
+      <div class="eyebrow">Chung cuộc</div>
+      <h1 style="font-size:clamp(1.6rem,3vw,2.2rem)">Gia đình phát triển cân bằng nhất</h1>
+      <hr class="rule" style="margin:12px auto">
+      <p style="color:var(--ink-2);margin:0 auto;line-height:1.75;max-width:58ch">
+        Phát triển toàn diện, tiến bộ, hạnh phúc và bền vững — đúng tinh thần xây dựng
+        gia đình Việt Nam trong thời kỳ quá độ lên chủ nghĩa xã hội.
+      </p>
+      <p id="overNote" style="margin:12px 0 0;font-size:.85rem;font-weight:700;color:var(--p1)"></p>
+    </div>
+
+    <div class="podium" id="podium"></div>
+
+    <div class="card floatUp" style="max-width:940px;margin:0 auto;overflow-x:auto;animation-delay:.2s;padding:16px 20px">
+      <table class="rank">
+        <thead><tr>
+          <th>#</th><th>Đội</th>
+          <th>Kinh tế</th><th>Hạnh phúc</th><th>Giáo dục</th>
+          <th>Yếu nhất</th>
+          <th style="text-align:right">Điểm (yếu nhất × 3)</th>
+        </tr></thead>
+        <tbody id="finalBody"></tbody>
+      </table>
+    </div>
+    <div class="controls" style="justify-content:center">
+      <button id="btnReset" class="btn btn-ghost">Chơi lại từ đầu</button>
+    </div>
+  </section>
+
+</div>
+
+<script src="/eventfx.js"></script>
+<script src="/host.js"></script>
+</body>
+</html>

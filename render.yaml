@@ -1,0 +1,18 @@
+# Cấu hình Render — khai báo sẵn để khỏi phải điền tay trên web.
+# Cách dùng: Render → New + → Blueprint → chọn repo này → Apply.
+#
+# Vẫn có thể tạo thủ công theo README mục 2 nếu muốn; file này chỉ là
+# đường tắt và để lưu lại chính xác cấu hình đang chạy.
+services:
+  - type: web
+    name: gia-dinh-hanh-phuc
+    runtime: node
+    plan: free              # 750 giờ/tháng, ngủ sau 15 phút không có traffic
+    region: singapore       # gần Việt Nam nhất -> độ trễ WebSocket thấp
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # PORT do Render tự cấp, server.js đã đọc process.env.PORT
