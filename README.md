@@ -28,34 +28,43 @@ Muốn điện thoại vào được khi chạy local: điện thoại phải **
 
 ## 2. Đưa lên mạng bằng Render (miễn phí)
 
+Repo đã `git init` và commit sẵn. Còn hai bước.
+
 **Bước 1 — Đẩy code lên GitHub**
 
+Tạo một repo **rỗng** tại [github.com/new](https://github.com/new) (đừng tích "Add a README",
+sẽ đụng với commit sẵn có). Rồi chạy:
+
 ```bash
-git init
-git add .
-git commit -m "Game Gia Dinh Hanh Phuc"
-git branch -M main
 git remote add origin https://github.com/<tên-github>/<tên-repo>.git
 git push -u origin main
 ```
 
 **Bước 2 — Tạo service trên Render**
 
+File `render.yaml` đã khai báo sẵn toàn bộ cấu hình, nên chỉ cần:
+
 1. Vào [render.com](https://render.com), đăng nhập bằng tài khoản GitHub
-2. **New +** → **Web Service** → chọn repo vừa push
-3. Điền:
+2. **New +** → **Blueprint** → chọn repo vừa push → **Apply**
+3. Chờ khoảng 2–3 phút
 
-   | Ô | Giá trị |
-   |---|---|
-   | Language | `Node` |
-   | Build Command | `npm install` |
-   | Start Command | `node server.js` |
-   | Instance Type | **Free** |
+<details>
+<summary>Hoặc tạo thủ công nếu không muốn dùng Blueprint</summary>
 
-4. **Create Web Service**, chờ khoảng 2–3 phút
+**New +** → **Web Service** → chọn repo, rồi điền:
+
+| Ô | Giá trị |
+|---|---|
+| Language | `Node` |
+| Build Command | `npm install` |
+| Start Command | `node server.js` |
+| Instance Type | **Free** |
+</details>
 
 Xong, bạn có địa chỉ dạng `https://ten-cua-ban.onrender.com`.
 Vào `/host` để tạo phòng, mã QR sinh ra sẽ tự trỏ đúng về địa chỉ này.
+
+**Lần sau muốn cập nhật:** `git push` là Render tự build lại, không phải làm gì thêm.
 
 ---
 
