@@ -1,5 +1,6 @@
 /* Kịch bản test: 1 host + 8 đội chơi hết toàn bộ vòng, kiểm tra điểm và reconnect. */
 const WebSocket = require('ws');
+const { ROUNDS } = require('./game-data');   // để biết đáp án đúng — client thì không được biết
 const URL = 'ws://localhost:3000/ws';
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 let fails = 0;
@@ -217,6 +218,67 @@ function client() {
   host.send2('host:end');                  // bấm lần hai phải bị chặn
   const err = await host.waitFor('error');
   ok(/kết thúc rồi/i.test(err.message), 'Bấm kết thúc lần hai bị chặn: ' + err.message);
+
+  /* ---------- 10. THƯỞNG TỐC ĐỘ Ở VÒNG SỰ KIỆN ---------- */
+  console.log('\n10) Thưởng tốc độ ở vòng sự kiện');
+
+  /** Reset rồi nhảy tới vòng lý thuyết đầu tiên (vòng 4), trả về round:start của nó. */
+  async function toFirstTheory() {
+    // host nhận 'host:state' khi reset, còn 'game:reset' chỉ gửi cho các đội
+    host.msgs = []; host.send2('host:reset'); await host.waitFor('host:state');
+    host.msgs = []; host.send2('host:start'); let rs = await host.waitFor('round:start');
+    while (rs.round.type !== 'theory') {
+      host.msgs = []; host.send2('host:reveal'); await host.waitFor('round:reveal');
+      host.msgs = []; host.send2('host:next');   rs = await host.waitFor('round:start');
+    }
+    await wait(rs.intro.ms + 200);        // qua màn công bố, cửa sổ trả lời mới mở
+    return rs;
+  }
+
+  const rsT = await toFirstTheory();
+  const correctKey = ROUNDS[rsT.round.index].options.find(o => o.correct).key;
+
+  teams[1].send2('player:answer', { option: correctKey });   // bấm ngay khi mở
+  await wait(8000);
+  teams[2].send2('player:answer', { option: correctKey });   // bấm muộn 8 giây
+  teams[3].send2('player:answer', { option: correctKey === 'A' ? 'B' : 'A' });  // sai
+  await wait(200);
+
+  host.msgs = []; host.send2('host:reveal');
+  const rvS = await host.waitFor('round:reveal');
+  const fast = rvS.results.find(r => r.id === teams[1].teamId);
+  const slow = rvS.results.find(r => r.id === teams[2].teamId);
+  const wrong = rvS.results.find(r => r.id === teams[3].teamId);
+  const skip = rvS.results.find(r => r.id === teams[4].teamId);
+
+  ok(rvS.speedMax > 0, `Vòng lý thuyết có thưởng tốc độ, tối đa +${rvS.speedMax}`);
+  ok(fast.speed > slow.speed,
+    `Bấm sớm được thưởng nhiều hơn bấm muộn (+${fast.speed} so với +${slow.speed})`);
+  ok(fast.speed <= rvS.speedMax && slow.speed >= 0, 'Thưởng tốc độ không vượt mức tối đa');
+  ok(fast.gained === rvS.bonus + fast.speed,
+    `Tổng cộng = cơ bản + tốc độ (${rvS.bonus} + ${fast.speed} = ${fast.gained})`);
+  ok(fast.delta.eco === fast.gained && fast.delta.hap === fast.gained && fast.delta.edu === fast.gained,
+    'Thưởng tốc độ cộng đều cả 3 chỉ số, không phá công thức cân bằng');
+  ok(slow.gained >= rvS.bonus,
+    `Trả lời đúng mà chậm vẫn nhận đủ mức cơ bản (${slow.gained} ≥ ${rvS.bonus})`);
+  ok(wrong.speed === 0 && wrong.gained === 0, 'Trả lời sai thì không có thưởng tốc độ');
+  ok(skip.speed === 0 && skip.gained === 0, 'Bỏ lượt thì không có thưởng tốc độ');
+
+  /* Chế độ thủ công: dấu thời gian là tốc độ bấm của host, không phải của đội,
+     nên phải tắt hẳn thưởng tốc độ cho công bằng. */
+  host.msgs = []; host.send2('host:manual', { on: true }); await wait(150);
+  const rsM = await toFirstTheory();
+  const keyM = ROUNDS[rsM.round.index].options.find(o => o.correct).key;
+  host.send2('host:answer', { teamId: teams[1].teamId, option: keyM });
+  await wait(1200);
+  host.send2('host:answer', { teamId: teams[2].teamId, option: keyM });
+  await wait(200);
+  host.msgs = []; host.send2('host:reveal');
+  const rvM = await host.waitFor('round:reveal');
+  ok(rvM.speedMax === 0, 'Chế độ thủ công tắt hẳn thưởng tốc độ');
+  ok(rvM.results.every(r => r.speed === 0), 'Không đội nào ăn thưởng tốc độ khi host bấm hộ');
+  ok(rvM.results.filter(r => r.correct).every(r => r.gained === rvM.bonus),
+    'Thủ công thì mọi đội đúng đều được đúng mức cơ bản như nhau');
 
   console.log(fails === 0 ? '\n🎉 TẤT CẢ TEST ĐỀU ĐẠT\n' : `\n⚠️  ${fails} test THẤT BẠI\n`);
   process.exit(fails === 0 ? 0 : 1);

@@ -271,6 +271,20 @@ h1, h2, h3 {
 }
 .tagmark.gold { background: var(--lemon); box-shadow: var(--hard-sm); }
 
+/* Thưởng tốc độ ở vòng sự kiện — nhãn dán vàng nhỏ cạnh tên đội / dưới kết quả */
+.fast {
+  display: inline-block; font-family: var(--sans); font-size: .74rem; font-weight: 800;
+  color: var(--ink); background: var(--lemon);
+  border: 2px solid var(--line); border-radius: 999px; padding: 1px 8px;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+  transform: rotate(-2deg);
+  animation: fastPop .5s var(--spring) both;
+}
+@keyframes fastPop {
+  from { opacity: 0; transform: scale(.4) rotate(-14deg) }
+  to   { opacity: 1; transform: rotate(-2deg) }
+}
+
 /* Badge tác động chỉ số trên thẻ phương án */
 .efx {
   font-size: .78rem; font-weight: 800; white-space: nowrap;

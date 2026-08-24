@@ -21,6 +21,13 @@ const THEORY_BONUS = 12;
 // Điểm thưởng mỗi câu đúng ở vòng case ông Hùng (đã nhân hệ số 3)
 const CASE_BONUS = 15;
 
+// Thưởng TỐC ĐỘ ở vòng sự kiện: trả lời càng sớm cộng càng nhiều, tối đa bằng
+// con số dưới đây, giảm tuyến tính về 0 khi hết giờ.
+// Đây là phần cộng THÊM lên trên mức cơ bản ở trên — đội trả lời đúng mà chậm
+// vẫn nhận đủ mức cũ, không ai bị thiệt đi so với trước.
+const THEORY_SPEED_BONUS = 6;
+const CASE_SPEED_BONUS = 8;
+
 const ROUNDS = [
   /* ============ VÒNG 1 ============ */
   {
@@ -268,4 +275,4 @@ const ROUNDS = [
   }
 ];
 
-module.exports = { ROUNDS, THEORY_BONUS, CASE_BONUS };
+module.exports = { ROUNDS, THEORY_BONUS, CASE_BONUS, THEORY_SPEED_BONUS, CASE_SPEED_BONUS };

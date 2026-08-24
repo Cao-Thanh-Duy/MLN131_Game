@@ -114,8 +114,32 @@ Wifi lớp chết thì rơi về `Segoe UI` — bố cục giữ nguyên, chỉ 
 | Vòng | `type` | Cơ chế |
 |---|---|---|
 | 1–3, 5–7, 9–11 | `situation` | Mỗi phương án có `e: [eco, hap, edu]` cộng/trừ khác nhau. Không phương án nào toàn thắng |
-| 4, 8, 12 | `theory` | Đúng → `+THEORY_BONUS` (12) lên **cả 3** chỉ số |
-| 13, 14, 15 | `case` | Case ông Hùng, hệ số ×3 → đúng `+CASE_BONUS` (15) lên cả 3 |
+| 4, 8, 12 | `theory` | Đúng → `+THEORY_BONUS` (12) lên **cả 3** chỉ số, cộng thêm thưởng tốc độ tới `+THEORY_SPEED_BONUS` (6) |
+| 13, 14, 15 | `case` | Case ông Hùng, hệ số ×3 → đúng `+CASE_BONUS` (15) lên cả 3, cộng thêm tới `+CASE_SPEED_BONUS` (8) |
+
+**Thưởng tốc độ ở vòng sự kiện** — `speedBonusOf()` trong `server.js`:
+
+```js
+speed = round(SPEED_MAX × phần_thời_gian_còn_lại)      // giảm tuyến tính về 0 khi hết giờ
+gained = bonus + speed                                  // cộng đều lên CẢ 3 chỉ số
+```
+
+Ba điểm dễ làm sai:
+
+- Mẫu số phải là **`r.seconds * 1000`**, tức đúng độ dài cửa sổ trả lời. Đừng lấy
+  `deadline − lúc_vòng_bắt_đầu` — số đó bao gồm cả `INTRO_MS` của màn công bố, đội nào cũng
+  gần như ăn thưởng tối đa.
+- Đây là phần cộng **THÊM** lên trên mức cơ bản, không phải chia nhỏ mức cơ bản ra. Đội trả lời
+  đúng mà chậm vẫn nhận đủ 12/15 như trước, không ai bị thiệt đi so với bản cũ.
+- **Chế độ thủ công trả về 0.** Lúc đó dấu thời gian đo tốc độ bấm của host chứ không phải tốc
+  độ nghĩ của đội — đội nào được host bấm trước sẽ ăn oan. Server đặt luôn `speedMax = 0` trong
+  payload để client biết mà ẩn phần "trả lời nhanh" đi.
+
+Vì thưởng tốc độ cộng **đều cả ba chỉ số**, nó không đụng gì tới bài học cân bằng: nó thưởng
+kiến thức và phản xạ, còn thứ quyết định thứ hạng vẫn là chỉ số yếu nhất.
+
+`round:reveal` mang thêm `speedMax` (mức tối đa của vòng) và mỗi phần tử `results` có `speed`
+(đội đó ăn được bao nhiêu) cùng `gained` (tổng cộng vào mỗi chỉ số).
 
 **Công thức tính điểm — ĐỪNG ĐỔI THÀNH TỔNG, cũng đừng đổi thành trung bình:**
 
@@ -218,6 +242,8 @@ Endpoint `/ws`. Mọi message là JSON có trường `type`.
 `player:joined` · `player:self` · `player:answered` · `room:manual` · `error`
 
 `round:start` mang thêm `intro` (`null` ở vòng thường) — xem mục Câu sự kiện bên dưới.
+`round:reveal` mang thêm `speedMax`, và mỗi `results[i]` có `speed` + `gained` — xem mục
+Thưởng tốc độ ở phần Luật chơi.
 `game:over` mang thêm `early` / `stoppedAt` khi host bấm "Kết thúc ngay".
 
 ---
@@ -279,7 +305,11 @@ node test-sim.js     # cửa sổ 2  → phải ra "🎉 TẤT CẢ TEST ĐỀU 
 `test-sim.js` phủ: tạo phòng, 8 đội vào, chặn mã sai / tên trùng, chơi hết 15 vòng, chống rò rỉ
 đáp án, xếp hạng giảm dần, chỉ số trong [0,200], đúng công thức min×3, đội lệch
 chỉ số thua đội đều tay, tự vào lại giữ nguyên điểm, chế độ thủ công, thêm đội thủ công, kết thúc
-ngay giữa chừng.
+ngay giữa chừng, thưởng tốc độ ở vòng sự kiện (bấm sớm ăn nhiều hơn bấm muộn, sai/bỏ lượt không
+có, thủ công tắt hẳn).
+
+Mục 10 cố tình **chờ thật 8 giây** để so đội bấm sớm với đội bấm muộn — đừng rút ngắn, chênh
+lệch nhỏ quá thì khẳng định mất ý nghĩa. Cả bài test mất khoảng 40 giây.
 
 **Sửa code xong luôn chạy lại test này.**
 

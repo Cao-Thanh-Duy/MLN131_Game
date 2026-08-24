@@ -230,7 +230,13 @@ function startTimer() {
 function renderReveal(m) {
   const isSit = m.roundType === 'situation';
   $('rTag').className = 'pill ' + TAG_CLASS[m.roundType];
-  $('rTag').textContent = isSit ? 'Tác động của từng phương án' : (m.roundType === 'case' ? 'Case ông Hùng — hệ số ×3' : `Đáp án đúng · +${m.bonus} cả 3 chỉ số`);
+  // speedMax = 0 ở vòng tình huống và ở chế độ thủ công (xem speedBonusOf trong server.js)
+  const fast = m.speedMax ? ` · nhanh thêm tới +${m.speedMax}` : '';
+  $('rTag').textContent = isSit
+    ? 'Tác động của từng phương án'
+    : (m.roundType === 'case'
+        ? `Case ông Hùng ×3 · +${m.bonus}${fast}`
+        : `Đáp án đúng · +${m.bonus} cả 3 chỉ số${fast}`);
   $('rTitle').textContent = round ? round.title : '';
 
   $('rOptions').innerHTML = round.options.map(o => {
@@ -254,7 +260,7 @@ function renderReveal(m) {
     const dd = (v) => v === 0 ? '' : `<span class="delta ${v > 0 ? 'up' : 'down'}">${sign(v)}</span>`;
     return `<tr class="${i < 3 ? 'top' : ''}">
       <td><b>${i + 1}</b></td>
-      <td style="white-space:nowrap">${s.avatar} <b>${esc(s.name)}</b>${r.answer ? ` <small style="color:var(--ink-2)">(${r.answer})</small>` : ' <small class="noans">(bỏ lượt)</small>'}</td>
+      <td style="white-space:nowrap">${s.avatar} <b>${esc(s.name)}</b>${r.answer ? ` <small style="color:var(--ink-2)">(${r.answer})</small>` : ' <small class="noans">(bỏ lượt)</small>'}${r.speed ? ` <span class="fast">⚡+${r.speed}</span>` : ''}</td>
       <td><div class="mini">
         <span class="e">💰${s.stats.eco}${dd(d.eco)}</span>
         <span class="h">❤️${s.stats.hap}${dd(d.hap)}</span>

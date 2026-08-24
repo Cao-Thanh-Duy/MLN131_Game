@@ -118,12 +118,12 @@ Mỗi đội là một gia đình, bắt đầu với 3 chỉ số ở mức **5
 | Vòng | Loại | Cơ chế |
 |---|---|---|
 | 1, 2, 3 | Tình huống gia đình | Mỗi phương án cộng/trừ khác nhau lên 3 chỉ số. Không có phương án nào toàn thắng |
-| **4** | **Câu lý thuyết (event)** | Đúng → **+12 cả 3 chỉ số** |
+| **4** | **Câu lý thuyết (event)** | Đúng → **+12 cả 3 chỉ số**, bấm càng sớm cộng thêm tới **+6** |
 | 5, 6, 7 | Tình huống | |
 | **8** | **Câu lý thuyết (event)** | |
 | 9, 10, 11 | Tình huống | |
 | **12** | **Câu lý thuyết (event)** | |
-| 13, 14, 15 | **Case gia đình ông Hùng** | Hệ số ×3 — đúng mỗi câu **+15 cả 3 chỉ số** |
+| 13, 14, 15 | **Case gia đình ông Hùng** | Hệ số ×3 — đúng mỗi câu **+15 cả 3 chỉ số**, bấm càng sớm cộng thêm tới **+8** |
 
 **Cách tính điểm:**
 
@@ -148,9 +148,26 @@ Màn hình kết quả chỉ rõ chỉ số nào đang là mắt xích yếu, đ
 Nếu hai đội hoà điểm thì đội có tổng 3 chỉ số cao hơn đứng trên.
 
 **Câu sự kiện có hiệu ứng riêng:** các vòng lý thuyết (4, 8, 12) và lúc mở màn phần case (vòng 13)
-sẽ chiếu một màn công bố toàn màn hình có bắn pháo hoa trước khi hiện câu hỏi. Đồng hồ chỉ bắt
-đầu chạy sau khi màn này tắt nên các đội không bị mất giây trả lời nào. Suốt vòng đó, màn hình
-giữ viền vàng để cả lớp còn nhận ra đây là câu ăn điểm lớn.
+sẽ chiếu một màn công bố toàn màn hình bắn giấy vụn confetti trước khi hiện câu hỏi. Đồng hồ chỉ
+bắt đầu chạy sau khi màn này tắt nên các đội không bị mất giây trả lời nào. Suốt vòng đó, màn hình
+giữ viền nét đứt và ngả màu — tím cho câu lý thuyết, cam đào cho case ông Hùng — để cả lớp còn
+nhận ra đây là câu ăn điểm lớn.
+
+**Ở vòng sự kiện, trả lời càng nhanh cộng càng nhiều.** Ngoài mức cơ bản, đội trả lời đúng còn
+được thưởng thêm theo phần thời gian còn lại, giảm dần về 0 khi hết giờ:
+
+| | Cơ bản | Thưởng tốc độ | Tối đa |
+|---|---|---|---|
+| Câu lý thuyết | +12 | tới +6 | **+18** |
+| Case ông Hùng | +15 | tới +8 | **+23** |
+
+Thưởng này cộng **đều cả ba chỉ số** nên không phá bài học cân bằng — nó thưởng kiến thức và
+phản xạ, còn thứ quyết định thứ hạng vẫn là chỉ số yếu nhất. Đội trả lời đúng mà chậm vẫn nhận
+đủ mức cơ bản, không ai bị phạt.
+
+⚠️ **Chế độ thủ công tắt thưởng tốc độ**, vì lúc đó máy đo tốc độ bấm của người dẫn chứ không
+phải tốc độ nghĩ của các đội — đội nào được bấm trước sẽ ăn oan. Mọi đội trả lời đúng đều nhận
+đúng mức cơ bản như nhau.
 
 ---
 

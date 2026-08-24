@@ -12,7 +12,9 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
-const { ROUNDS, THEORY_BONUS, CASE_BONUS } = require('./game-data');
+const {
+  ROUNDS, THEORY_BONUS, CASE_BONUS, THEORY_SPEED_BONUS, CASE_SPEED_BONUS
+} = require('./game-data');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -194,7 +196,7 @@ function introFor(idx) {
       ms: INTRO_MS, kind: 'theory',
       eyebrow: 'Câu sự kiện',
       title: 'Câu lý thuyết',
-      subtitle: `Trả lời đúng được +${THEORY_BONUS} cho cả ba chỉ số`
+      subtitle: `Đúng được +${THEORY_BONUS} cho cả ba chỉ số — bấm càng sớm cộng thêm tới +${THEORY_SPEED_BONUS}`
     };
   }
   if (r.type === 'case' && ROUNDS[idx - 1] && ROUNDS[idx - 1].type !== 'case') {
@@ -203,7 +205,7 @@ function introFor(idx) {
       ms: INTRO_MS, kind: 'case',
       eyebrow: 'Phần đặc biệt · Hệ số ×3',
       title: 'Case gia đình ông Hùng',
-      subtitle: `${n} câu cuối, mỗi câu đúng được +${CASE_BONUS} cho cả ba chỉ số`
+      subtitle: `${n} câu cuối, mỗi câu đúng +${CASE_BONUS} cho cả ba chỉ số — bấm càng sớm cộng thêm tới +${CASE_SPEED_BONUS}`
     };
   }
   return null;
@@ -243,6 +245,27 @@ function maybeAutoReveal(room) {
   }
 }
 
+const SPEED_BONUS = { theory: THEORY_SPEED_BONUS, case: CASE_SPEED_BONUS };
+
+/**
+ * Thưởng tốc độ ở vòng sự kiện: phần thời gian CÒN LẠI × mức thưởng tối đa,
+ * giảm tuyến tính về 0 khi hết giờ. Chỉ áp cho câu trả lời đúng.
+ *
+ * Cửa sổ trả lời bắt đầu ở `introUntil` chứ không phải lúc vòng bắt đầu, vì
+ * `deadline` đã cộng sẵn INTRO_MS của màn công bố. Lấy `r.seconds * 1000` làm
+ * mẫu số là đúng bằng độ dài cửa sổ đó — đừng thay bằng `deadline - roundStart`,
+ * sẽ tính cả mấy giây overlay và đội nào cũng gần như được thưởng tối đa.
+ *
+ * Chế độ thủ công trả về 0: lúc đó dấu thời gian là tốc độ BẤM CỦA HOST chứ
+ * không phải tốc độ nghĩ của đội, đội nào được bấm trước sẽ ăn oan.
+ */
+function speedBonusOf(room, r, team) {
+  const max = SPEED_BONUS[r.type] || 0;
+  if (!max || room.manualMode || !team.answeredAt) return 0;
+  const left = (room.deadline - team.answeredAt) / (r.seconds * 1000);
+  return Math.round(max * Math.max(0, Math.min(1, left)));
+}
+
 function revealRound(room) {
   if (room.phase !== 'question') return;
   clearTimeout(room.timer);
@@ -252,11 +275,16 @@ function revealRound(room) {
 
   const correctKey = (r.options.find(o => o.correct) || {}).key || null;
   const bonus = r.type === 'case' ? CASE_BONUS : THEORY_BONUS;
+  // 0 ở vòng tình huống và ở chế độ thủ công — client dựa vào đây để biết có
+  // nên hiện phần "trả lời nhanh" hay không
+  const speedMax = room.manualMode ? 0 : (SPEED_BONUS[r.type] || 0);
   const results = [];
 
   for (const t of room.teams.values()) {
     let delta = { eco: 0, hap: 0, edu: 0 };
     let correct = null;
+    let speed = 0;     // phần thưởng tốc độ đội này ăn được ở vòng này
+    let gained = 0;    // tổng cộng vào mỗi chỉ số = bonus + speed
 
     if (t.answer !== null) {
       const opt = r.options.find(o => o.key === t.answer);
@@ -265,7 +293,9 @@ function revealRound(room) {
       } else {
         correct = !!(opt && opt.correct);
         if (correct) {
-          delta = { eco: bonus, hap: bonus, edu: bonus };
+          speed = speedBonusOf(room, r, t);
+          gained = bonus + speed;
+          delta = { eco: gained, hap: gained, edu: gained };
           t.correctCount++;
         }
       }
@@ -282,7 +312,7 @@ function revealRound(room) {
 
     results.push({
       id: t.id, name: t.name, avatar: t.avatar,
-      answer: t.answer, correct, delta,
+      answer: t.answer, correct, delta, speed, gained,
       stats: t.stats, ...scoreOf(t.stats)
     });
   }
@@ -293,6 +323,7 @@ function revealRound(room) {
     correctKey,
     best: r.best || null,
     bonus,
+    speedMax,
     lesson: r.lesson,
     effects: r.type === 'situation'
       ? r.options.map(o => ({ key: o.key, e: o.e }))

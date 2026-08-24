@@ -220,8 +220,19 @@ function renderResult(m) {
     $('resSub').textContent = good ? 'Quyết định này giúp gia đình đi lên.' : 'Quyết định này có cái giá của nó.';
   } else {
     setMark('resIcon', r.correct ? '✓' : '✕', r.correct ? 'ok' : 'bad');
-    $('resTitle').textContent = r.correct ? `Chính xác! +${m.bonus} cả 3 chỉ số` : `Chưa đúng — đáp án là ${m.correctKey}`;
-    $('resSub').textContent = r.correct ? 'Kiến thức vững thì gia đình vững.' : 'Ghi lại để nhớ nhé.';
+    // r.gained = bonus cơ bản + thưởng tốc độ, đã cộng thật vào cả 3 chỉ số
+    $('resTitle').textContent = r.correct
+      ? `Chính xác! +${r.gained} cả 3 chỉ số`
+      : `Chưa đúng — đáp án là ${m.correctKey}`;
+    if (!r.correct) {
+      $('resSub').textContent = 'Ghi lại để nhớ nhé.';
+    } else if (r.speed) {
+      $('resSub').innerHTML = `Cơ bản +${m.bonus} <b class="fast">⚡ nhanh +${r.speed}</b>`;
+    } else if (m.speedMax) {
+      $('resSub').textContent = 'Đúng rồi, nhưng bấm sát giờ nên không được thưởng tốc độ.';
+    } else {
+      $('resSub').textContent = 'Kiến thức vững thì gia đình vững.';
+    }
   }
 
   $('resStats').innerHTML = statsHtml(r.stats || (me ? me.stats : { eco: 50, hap: 50, edu: 50 }), r.delta);
