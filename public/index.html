@@ -4,82 +4,88 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gia Đình Hạnh Phúc Trong Thời Kỳ Quá Độ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%235b5bd6'/><path d='M8 24V14l8-6 8 6v10' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='1.5' y='1.5' width='29' height='29' rx='9' fill='%23ffd85e' stroke='%2326314d' stroke-width='2.5'/><path d='M8 24V14l8-6 8 6v10' fill='none' stroke='%2326314d' stroke-width='2.6' stroke-linejoin='round'/></svg>">
 <style>
   .home { min-height: 100dvh; display: grid; place-items: center; padding: 30px 24px; }
-  .home-inner { max-width: 720px; width: 100%; }
+  .home-inner { max-width: 760px; width: 100%; }
 
+  /* Nhãn dán nhỏ ở đầu trang */
   .badge {
-    display: inline-flex; align-items: center; gap: 9px;
-    padding: 8px 16px 8px 9px; border-radius: 999px; margin-bottom: 22px;
-    background: var(--glass); border: 1px solid var(--hair);
-    box-shadow: var(--sh-2), var(--edge);
-    font-size: .74rem; font-weight: 700; color: var(--ink-2);
-    animation: floatUp .55s var(--ease) both;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 7px 18px 7px 8px; margin-bottom: 22px;
+    background: var(--card); border: var(--lw) solid var(--line);
+    border-radius: var(--ellipse); box-shadow: var(--hard-sm);
+    font-family: var(--hand); font-size: 1.02rem; font-weight: 400; color: var(--ink);
+    transform: rotate(-1.6deg);
+    animation: floatUp .5s var(--spring) both;
   }
   .badge i {
-    width: 26px; height: 26px; border-radius: 9px; background: var(--grad);
-    display: grid; place-items: center; box-shadow: var(--glow);
+    width: 30px; height: 30px; border-radius: 50%; background: var(--lemon);
+    border: 2px solid var(--line); display: grid; place-items: center;
   }
 
   .home h1 {
-    font-size: clamp(2.1rem, 6vw, 3.5rem); line-height: 1.22; letter-spacing: -.035em;
-    margin: 0 0 16px; animation: floatUp .6s .06s var(--ease) both;
+    font-size: clamp(2.2rem, 6.4vw, 3.9rem); line-height: 1.2;
+    margin: 0 0 18px; animation: floatUp .55s .06s var(--spring) both;
   }
-  .home h1 em {
-    font-style: normal;
-    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
+  .home h1 em { font-style: normal; }
   .home .sub {
-    color: var(--ink-2); font-size: 1.04rem; margin: 0 0 34px;
-    line-height: 1.7; max-width: 54ch;
-    animation: floatUp .6s .12s var(--ease) both;
+    color: var(--ink-2); font-size: 1.05rem; font-weight: 650;
+    margin: 0 0 32px; line-height: 1.75; max-width: 56ch;
+    animation: floatUp .55s .12s var(--spring) both;
   }
 
-  .choices { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; perspective: 1200px; }
+  /* Hai thẻ chọn vai — miếng dán lật nhẹ khi rê chuột */
+  .choices { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
   .choice {
-    position: relative; isolation: isolate; display: block; text-decoration: none;
-    padding: 26px 24px; border-radius: var(--r-lg); color: var(--ink);
-    background: var(--glass);
-    backdrop-filter: blur(20px) saturate(1.6);
-    -webkit-backdrop-filter: blur(20px) saturate(1.6);
-    border: 1px solid var(--hair);
-    box-shadow: var(--sh-2), var(--edge);
-    transition: transform .4s var(--spring), box-shadow .4s var(--ease);
-    animation: pop .6s var(--spring) both;
+    position: relative; overflow: hidden; display: block; text-decoration: none;
+    padding: 26px 24px 24px; border-radius: var(--r-lg); color: var(--ink);
+    background: var(--card);
+    border: var(--lw) solid var(--line);
+    box-shadow: var(--hard);
+    transition: transform .17s var(--snap), box-shadow .17s var(--snap);
+    animation: pop .55s var(--spring) both;
   }
   .choice:nth-child(1) { animation-delay: .18s }
   .choice:nth-child(2) { animation-delay: .26s }
+  /* Dải màu mép trên, đồng ngôn ngữ với thẻ phương án khi chơi */
   .choice::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-    background: radial-gradient(110% 78% at 50% 116%, var(--t) 0%, transparent 66%);
-    opacity: .55; transition: opacity .35s;
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+    background: var(--t); border-bottom: 2px solid var(--line);
   }
-  .choice:hover { transform: translateY(-7px) rotateX(5deg); box-shadow: var(--sh-4), var(--edge); }
-  .choice:hover::before { opacity: 1; }
+  .choice:hover  { transform: translate(-3px, -4px) rotate(-.7deg); box-shadow: var(--hard-lg); }
+  .choice:active { transform: translate(4px, 4px) rotate(0deg); box-shadow: 0 0 0 var(--line); }
   .choice .ic {
-    width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center;
-    background: var(--g); margin-bottom: 18px;
-    box-shadow: 0 8px 22px var(--t), inset 0 1px 0 rgba(255, 255, 255, .5);
+    width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--t); border: var(--lw) solid var(--line);
+    box-shadow: var(--hard-sm); margin: 8px 0 16px;
+    transform: rotate(-5deg); transition: transform .22s var(--spring);
   }
-  .choice b { display: block; font-size: 1.16rem; font-weight: 750; letter-spacing: -.02em; margin-bottom: 6px; }
-  .choice span { font-size: .88rem; color: var(--ink-2); line-height: 1.55; }
-  .c-host { --t: rgba(124, 92, 255, .3); --g: linear-gradient(135deg, #6366f1, #c4b5fd); }
-  .c-play { --t: rgba(6, 182, 212, .28); --g: linear-gradient(135deg, #0ea5e9, #67e8f9); }
+  .choice:hover .ic { transform: rotate(6deg) scale(1.07); }
+  .choice b { display: block; font-family: var(--display); font-size: 1.22rem; font-weight: 800; margin-bottom: 5px; }
+  .choice span { font-size: .92rem; font-weight: 650; color: var(--ink-2); line-height: 1.6; }
+  .c-host { --t: var(--lemon); }
+  .c-play { --t: var(--sky); }
 
   .foot {
-    margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--hair);
-    font-size: .8rem; color: var(--ink-3); line-height: 1.8;
-    animation: floatUp .6s .34s var(--ease) both;
+    margin-top: 34px; padding-top: 20px; border-top: 2px dashed rgba(38, 49, 77, .28);
+    font-family: var(--hand); font-size: 1rem; font-weight: 400;
+    color: var(--ink-3); line-height: 1.9;
+    animation: floatUp .55s .34s var(--spring) both;
   }
-  .keys { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .keys { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 10px; }
   .keys i {
-    font-style: normal; font-weight: 750; font-size: .74rem;
-    padding: 5px 12px; border-radius: 999px; background: var(--solid);
-    border: 1px solid var(--hair); box-shadow: var(--sh-1);
+    font-style: normal; font-family: var(--sans); font-weight: 800; font-size: .78rem;
+    padding: 4px 14px; border-radius: var(--ellipse); background: var(--card);
+    border: 2px solid var(--line); box-shadow: var(--hard-sm); color: var(--ink);
   }
-  .k-eco { color: var(--eco) } .k-hap { color: var(--hap) } .k-edu { color: var(--edu) }
+  .k-eco { background: var(--lemon) !important; }
+  .k-hap { background: var(--rose)  !important; }
+  .k-edu { background: var(--sky)   !important; }
 
   @media (max-width: 560px) { .choices { grid-template-columns: 1fr; } }
 </style>
@@ -88,11 +94,11 @@
 <div class="home">
   <div class="home-inner">
     <span class="badge">
-      <i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10l8-6 8 6v10"/></svg></i>
+      <i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#26314d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10l8-6 8 6v10"/></svg></i>
       MLN131 · Chương 7 · Trò chơi ôn tập
     </span>
 
-    <h1>Gia Đình Hạnh Phúc<br>Trong <em>Thời Kỳ Quá Độ</em></h1>
+    <h1>Gia Đình Hạnh Phúc<br>Trong <em class="hl">Thời Kỳ Quá Độ</em></h1>
 
     <p class="sub">
       Mỗi đội điều hành một gia đình qua 15 tình huống. Điểm chung cuộc lấy theo
@@ -102,7 +108,7 @@
     <div class="choices">
       <a class="choice c-host" href="/host">
         <span class="ic">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#26314d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M8 21h8M12 17v4"/>
           </svg>
         </span>
@@ -111,7 +117,7 @@
       </a>
       <a class="choice c-play" href="/play">
         <span class="ic">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#26314d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>
           </svg>
         </span>
@@ -122,9 +128,9 @@
 
     <p class="foot">
       <span class="keys">
-        <i class="k-eco">Kinh tế</i>
-        <i class="k-hap">Hạnh phúc</i>
-        <i class="k-edu">Giáo dục</i>
+        <i class="k-eco">💰 Kinh tế</i>
+        <i class="k-hap">❤️ Hạnh phúc</i>
+        <i class="k-edu">📚 Giáo dục</i>
       </span>
       Nguồn: Giáo trình Chủ nghĩa xã hội khoa học (2021), tr.239–268
     </p>

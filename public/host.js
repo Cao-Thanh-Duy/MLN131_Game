@@ -101,7 +101,7 @@ const handlers = {
     // Đồng hồ chỉ chạy sau khi màn công bố tắt. Server đã cộng intro.ms vào
     // hạn chót nên các đội không bị mất giây trả lời nào.
     if (m.intro) await playEventIntro(m.intro);
-    // Tàn lửa chạy SUỐT vòng sự kiện, không chỉ lúc công bố
+    // Giấy vụn rơi SUỐT vòng sự kiện, không chỉ lúc công bố
     if (round.type !== 'situation') startEventAmbient(round.type === 'case' ? 'case' : 'theory');
     else stopEventAmbient();
     startTimer();
@@ -173,8 +173,10 @@ function renderTeams() {
 const TAG_CLASS = { situation: '', theory: 'theory', case: 'case' };
 
 function renderQuestion() {
-  // Vòng sự kiện giữ viền vàng suốt vòng để cả lớp còn nhận ra sau khi overlay tắt
+  // Vòng sự kiện giữ viền nét đứt + nền ngả màu suốt vòng, để cả lớp còn nhận ra
+  // sau khi overlay tắt. .ev-case đổi sang tông cam đào cho case ông Hùng.
   $('scQuestion').classList.toggle('ev-on', round.type !== 'situation');
+  $('scQuestion').classList.toggle('ev-case', round.type === 'case');
   $('qTag').className = 'pill ' + TAG_CLASS[round.type];
   $('qTag').textContent = round.tag;
   $('qTitle').textContent = round.title;

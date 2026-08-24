@@ -27,6 +27,7 @@ môn **MLN131 — Chương 7: Vấn đề gia đình trong thời kỳ quá đ�
 | Lưu trữ | **RAM** (`Map` trong Node) | Game chỉ sống 15 phút, cố tình **không** dùng database |
 | Frontend | HTML/CSS/JS thuần | Không framework, không build step → deploy chỉ là `node server.js` |
 | QR | Gói `qrcode`, sinh **phía server** | Trả về data-URL, client không cần thư viện nào |
+| Font | Google Fonts qua thẻ `<link>` | Baloo 2 + Nunito + Patrick Hand — 3 dòng HTML, vẫn không build step |
 
 **Đã loại trừ, đừng đề xuất lại:**
 - Vercel / Netlify — serverless, không giữ WebSocket lâu dài
@@ -51,52 +52,56 @@ môn **MLN131 — Chương 7: Vấn đề gia đình trong thời kỳ quá đ�
    ├─ host.js        Logic host
    ├─ play.html      Màn hình điện thoại
    ├─ play.js        Logic người chơi
-   ├─ eventfx.js     Màn công bố câu sự kiện: overlay + pháo hoa canvas (dùng chung)
-   └─ style.css      CSS dùng chung (biến màu, nút, 4 phương án kiểu Kahoot, chỉ số)
+   ├─ eventfx.js     Màn công bố câu sự kiện: overlay + giấy vụn canvas (dùng chung)
+   └─ style.css      CSS dùng chung (biến màu/mực, nút sticker, 4 phương án, chỉ số)
 ```
 
 ---
 
-## Giao diện — "đêm học thuật"
+## Giao diện — "VỞ NHÁP"
 
-Nền xanh đen sâu có quầng sáng trôi rất nhạt, bề mặt kính tối, chiều sâu tạo bằng **bóng đen
-nhiều lớp + viền sáng mép trên + nghiêng 3D khi tương tác**. Toàn bộ token ở `:root` trong
-`public/style.css`.
+Giấy kem, nét mực vẽ tay, khối màu phẳng kiểu bút màu, **bóng CỨNG lệch** kiểu miếng dán.
+Không gradient, không kính mờ, không quầng sáng — chiều sâu đến từ **viền mực dày + bóng đặc**.
+Toàn bộ token ở `:root` trong `public/style.css`.
 **Sửa màu thì sửa biến, đừng ghi mã màu thẳng vào component.**
 
 | Nhóm | Biến | Dùng ở đâu |
 |---|---|---|
-| Nền | `--bg-0` `--bg-1` + `body::before` quầng sáng | nền trang |
-| Bề mặt | `--glass` kính tối · `--solid` đặc · `--sunk` ô chìm · `--hair` viền | `.card`, `.panel`, `.opt` |
-| Chữ | `--ink` chính · `--ink-2` phụ · `--ink-3` mờ | mọi chỗ có chữ |
-| Thương hiệu | `--grad` (chàm→tím) · `--grad-2` (chàm→lơ) | nút chính, `.eyebrow`, điểm số, hạng 1 |
-| Chiều sâu | `--sh-1`…`--sh-4` · `--glow` · `--edge` | mọi bề mặt nổi |
-| Ba chỉ số | `--eco` `--hap` `--edu` | thanh chỉ số, cột bảng |
-| Bốn phương án | `--a1/--a2` … `--d1/--d2` | viên chữ cái `.kk`, quầng `--tint` |
-| Nhịp | `--spring` (nảy) · `--ease` (mượt) | mọi transition/animation |
+| Giấy | `--paper` nền · `--paper-2` chìm · `--card` mặt thẻ | nền trang, `.card`, `.panel` |
+| Mực | `--ink` chính · `--ink-2` phụ · `--ink-3` mờ · `--line` viền · `--lw` độ dày nét | chữ và **mọi** đường viền |
+| Màu bút | `--lemon` `--sky` `--peach` `--mint` `--lilac` `--rose` | nút, nhãn, dải màu phương án |
+| Bóng cứng | `--hard-sm` `--hard` `--hard-lg` | mọi bề mặt nổi |
+| Ba chỉ số | `--eco` `--hap` `--edu` | chữ số chỉ số, cột bảng |
+| Bốn phương án | `--a` `--b` `--c` `--d` → biến cục bộ `--tint` | viên chữ cái `.kk`, dải mép trên |
+| Font | `--display` Baloo 2 · `--sans` Nunito · `--hand` Patrick Hand | tiêu đề · thân bài · nhãn viết tay |
+| Nhịp | `--spring` (nảy) · `--ease` (mượt) · `--snap` (bấm nút) | mọi transition/animation |
 
 **Nguyên tắc đã theo — giữ cho nhất quán:**
 
-- **KHÔNG tô kín 4 phương án bằng màu đặc kiểu Kahoot.** Thẻ phương án là kính trắng; phân biệt
-  bằng **viên chữ cái gradient `.kk`** + **quầng sáng màu hắt từ mép dưới** (`--tint`).
+- **Bóng phải CỨNG** (`4px 4px 0`, blur = 0). Đổi sang bóng tán mờ là mất sạch chất sticker,
+  giao diện lập tức trông như một bản Material Design nhạt nhoà.
+- **Vật lý nút bấm:** rê chuột thì dịch `translate(-2px,-2px)` và bóng dài ra; bấm thì dịch
+  `translate(4px,4px)` và bóng **về 0** — đúng bằng khoảng lệch của bóng, nên cảm giác như
+  miếng dán bị ấn lún xuống mặt giấy. `.btn`, `.opt`, `.choice` đều theo công thức này.
+- **KHÔNG tô kín 4 phương án bằng màu.** Thẻ là giấy trắng; phân biệt bằng **viên chữ cái tròn
+  `.kk` tô màu** + **dải màu 7px ở mép trên**.
 - ⚠️ **Viên `.kk` là thứ DUY NHẤT phân biệt 4 phương án.** Cả `host.js` lẫn `play.js` đều phải
   render nó. Đã có lần `play.js` chỉ render `.shape` (mà CSS ẩn đi) → 4 ô trắng y hệt nhau,
   đội không biết mình bấm gì.
-- **Chiều sâu = bóng nhiều lớp + `--edge`.** `--edge` là viền sáng 1px ở mép trên, thứ tạo cảm
-  giác "khối" rõ nhất. Bóng luôn đi kèm `--edge` trong cùng một `box-shadow`.
-- **Chuyển động có nảy.** Dùng `--spring` cho tương tác, `--ease` cho chuyển cảnh.
-  `.stagger` cho lưới vào theo bậc thang. Mọi animation đã tắt dưới `prefers-reduced-motion`.
-- **Nền tối thì bóng phải ĐEN** (`--sh-*` dùng `rgba(0,0,0,…)`). Bóng ngả xanh trên nền tối
-  không nhìn thấy gì, phân tầng sẽ phẳng lì.
-- **Chữ Việt cần line-height rộng hơn Latin** (dấu chồng `ộ ế ữ` dễ bị cắt, nhất là khi dùng
-  `background-clip:text`). Tiêu đề để tối thiểu ~1.2. Xem thêm bẫy #5 về font.
-- **Emoji chỉ ở chỗ có chức năng:** 💰❤️📚 cho ba chỉ số và avatar đội. Icon còn lại là SVG inline.
+- **Hai lớp nền của `body`:** `::before` rải hoạ tiết doodle (SVG data-URI, nét `rgba(38,49,77,.062)`
+  — đậm hơn là chữ đọc mệt), `::after` phủ vân giấy `feTurbulence` với `mix-blend-mode: multiply`.
+- **Chữ Việt cần line-height rộng hơn Latin** (dấu chồng `ộ ế ữ` dễ bị cắt). Tiêu đề để tối
+  thiểu 1.26. Xem thêm bẫy #5 về font.
+- **Emoji chỉ ở chỗ có chức năng:** 💰❤️📚 cho ba chỉ số và avatar đội. Icon còn lại là SVG inline
+  vẽ bằng `stroke="#26314d"` cho khớp màu mực.
 - **Số luôn `tabular-nums`** để cột điểm không nhảy khi cập nhật.
 - Màn câu hỏi của host giãn hết chiều cao màn hình (`#scQuestion` là flex column, `#qOptions`
   `flex:1`) — vì `body` là flex column, thanh trên phải ghi rõ `width:100%` không sẽ co lại giữa.
 - Đồng hồ đếm ngược tô bằng `stroke: url(#timerGrad)` — **`<defs>` gradient đó nằm trong
   `host.html`**, xoá là vòng đếm mất màu.
 
+**Font nạp từ Google Fonts** (3 thẻ `<link>` trong mỗi file HTML, không có build step).
+Wifi lớp chết thì rơi về `Segoe UI` — bố cục giữ nguyên, chỉ mất chất viết tay.
 ---
 
 ## Luật chơi (phần logic quan trọng nhất)
@@ -143,7 +148,7 @@ Cả ba đều phạt lệch chỉ số; bản này dễ giải thích cho lớp
 
 Bỏ lượt ở vòng `situation` bị phạt nhẹ `-3 / -5 / -3` để đội không ngồi im chờ xem đội khác chọn.
 
-**Câu sự kiện — màn công bố có pháo hoa**
+**Câu sự kiện — màn công bố có giấy vụn confetti**
 
 `introFor(idx)` trong `server.js` quyết định vòng nào được mở màn: **mọi vòng `theory`** và
 **chỉ vòng `case` ĐẦU TIÊN** (vòng 13). Vòng 14–15 không lặp lại cho đỡ lê thê.
@@ -166,21 +171,25 @@ Chặn 2 lớp: overlay che nút bấm, **và** server từ chối `player:answe
 
 | Lớp | Ở đâu |
 |---|---|
-| Tàn lửa bay lên | canvas `.ev-amb` — `startEventAmbient()` / `stopEventAmbient()` trong `eventfx.js` |
-| Viền gradient chảy quanh câu hỏi | `.ev-on::before` — gradient + `mask-composite` khoét ruột |
-| Quầng thở + viên chữ cái đập nhịp | `.ev-on::after` và `.ev-on .opt .kk` |
+| Giấy vụn rơi | canvas `.ev-amb` — `startEventAmbient()` / `stopEventAmbient()` trong `eventfx.js` |
+| Viền mực nét đứt nhấp nháy quanh câu hỏi | `.ev-on::before` |
+| Nền ngả màu thở + viên chữ cái lắc nhịp | `.ev-on::after` qua biến `--ev-wash`, và `.ev-on .opt .kk` |
 
-Client bật lớp tàn lửa ngay sau khi overlay tắt và **tắt ở `round:reveal` / `game:over` /
+Client bật lớp giấy vụn ngay sau khi overlay tắt và **tắt ở `round:reveal` / `game:over` /
 `game:reset`** — quên tắt là điện thoại chạy canvas cả buổi, nóng máy và tụt pin.
 
-⚠️ Hai bẫy đã gặp ở lớp tàn lửa:
+⚠️ Ba bẫy đã gặp ở lớp giấy vụn:
 
 - `.ev-amb` là **canvas**, tức replaced element: `inset: 0` KHÔNG kéo giãn nó như `div`.
   Phải ghi rõ `width: 100%; height: 100%`, không thì canvas nằm bẹp 300×150px ở góc trên trái.
 - Lớp này để `z-index: 5`, tức **nằm trước nội dung**. Để phía sau thì thẻ phương án che gần hết,
   nhìn từ cuối lớp coi như không thấy gì.
+- **Nền là giấy SÁNG.** Không dùng `globalCompositeOperation = 'lighter'` (hạt sáng tan biến hết
+  trên nền kem) và không bào alpha để tạo đuôi (vệt mờ trên giấy trông bẩn). Mỗi mảnh phải
+  `stroke` viền mực, không thì màu pastel chìm nghỉm. Bản dark mode cũ làm ngược lại cả ba điểm.
 
-Vòng sự kiện giữ class `.ev-on` suốt vòng để nhận ra cả sau khi overlay tắt.
+Vòng sự kiện giữ class `.ev-on` suốt vòng để nhận ra cả sau khi overlay tắt, cộng thêm
+`.ev-case` ở vòng case ông Hùng để đổi nền sang tông cam đào (vòng lý thuyết là tím).
 
 ---
 
@@ -239,11 +248,21 @@ trang trước giờ 5 phút.
 Render chạy `npm install` sẽ cài luôn cả devDeps → tải Playwright nặng và chậm. Playwright cố ý
 để cài riêng khi cần chụp ảnh.
 
-**5. Georgia làm vỡ dấu tiếng Việt — đừng đưa lại vào `--serif`.**
+**5. Font thiếu bộ chữ Việt — kiểm tra TRƯỚC khi đưa vào `--display` / `--sans` / `--hand`.**
 Georgia thiếu chữ Việt dựng sẵn: "xếp" hiện thành "xế´p" (ê + dấu sắc rời). Đã kiểm tra bằng
-ảnh chụp thật. Các font an toàn: **Cambria, Constantia, Palatino Linotype, Times New Roman,
-Noto Serif, Segoe UI**. Thêm font mới vào `--serif` hay `--sans` thì phải soi lại bộ chữ
-`ữ ự ế ộ ượ ỗ ỹ` trước.
+ảnh chụp thật, và Georgia đã bị loại khỏi dự án vì lý do này.
+
+Với font Google, kiểm tra bằng một lệnh — nếu không in ra dòng `/* vietnamese */` thì **đừng dùng**:
+
+```bash
+curl -s -A "Mozilla/5.0" "https://fonts.googleapis.com/css2?family=Ten+Font&display=swap" | grep vietnamese
+```
+
+Đã kiểm: **Baloo 2 ✅ · Nunito ✅ · Patrick Hand ✅ · Grandstander ✅ · Shantell Sans ✅ ·
+Quicksand ✅ · Be Vietnam Pro ✅** — nhưng **Caveat ❌ và Fredoka ❌ KHÔNG có bộ chữ Việt**
+(Caveat là lựa chọn "chữ viết tay" hiển nhiên nhất, may mà kiểm tra trước khi dùng).
+Font hệ thống an toàn: Cambria, Constantia, Palatino Linotype, Times New Roman, Segoe UI.
+Thêm font mới thì vẫn phải soi lại bộ chữ `ữ ự ế ộ ượ ỗ ỹ` bằng ảnh chụp.
 
 **6. Không dùng `localStorage` cho state chung.** Chỉ dùng cho token đội (tự vào lại) và
 `sessionStorage` cho phiên host. Toàn bộ state game nằm ở server.

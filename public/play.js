@@ -110,7 +110,7 @@ const handlers = {
     show('scAnswer');
     // Overlay che luôn các nút nên đội không bấm sớm được; server cũng chặn thêm một lớp nữa
     if (m.intro) await playEventIntro(m.intro);
-    // Tàn lửa chạy SUỐT vòng sự kiện, không chỉ lúc công bố
+    // Giấy vụn rơi SUỐT vòng sự kiện, không chỉ lúc công bố
     if (round.type !== 'situation') startEventAmbient(round.type === 'case' ? 'case' : 'theory');
     else stopEventAmbient();
     startTimer();
@@ -163,6 +163,7 @@ const TAG_CLASS = { situation: '', theory: 'theory', case: 'case' };
 
 function renderQuestion() {
   $('scAnswer').classList.toggle('ev-on', round.type !== 'situation');
+  $('scAnswer').classList.toggle('ev-case', round.type === 'case');
   $('pTag').className = 'pill ' + TAG_CLASS[round.type];
   $('pTag').textContent = round.tag;
   $('pTitle').textContent = round.title;
