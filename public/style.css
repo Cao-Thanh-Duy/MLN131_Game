@@ -121,10 +121,12 @@ h1, h2, h3 {
 }
 .num { font-variant-numeric: tabular-nums; }
 
-/* Bút dạ quang — quét ngang khi vào màn */
+/* Bút dạ quang — quét ngang khi vào màn.
+   Dải màu bám sát đường chân chữ; kéo xuống thấp hơn là thành khối vàng đặc
+   chứ không còn ra nét bút, nhất là ở tiêu đề cỡ lớn. */
 .hl {
   padding: 0 .12em;
-  background-image: linear-gradient(180deg, transparent 52%, var(--lemon) 52%, var(--lemon) 92%, transparent 92%);
+  background-image: linear-gradient(180deg, transparent 50%, var(--lemon) 50%, var(--lemon) 87%, transparent 87%);
   background-size: 0% 100%; background-repeat: no-repeat;
   animation: hlSweep .7s .3s var(--ease) forwards;
 }
