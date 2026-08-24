@@ -4,275 +4,276 @@
  *
  * ===== CÁCH SỬA NỘI DUNG =====
  * Mỗi vòng là 1 object trong mảng ROUNDS bên dưới.
- *   type    : 'situation' (tình huống) | 'theory' (câu lý thuyết = event) | 'case' (case ông Hùng)
- *   seconds : thời gian trả lời
+ *   type    : 'situation' (tình huống) | 'theory' (câu lý thuyết = câu sự kiện)
+ *   seconds : thời gian trả lời — tình huống 35s, lý thuyết 30s
  *   options : mảng 4 phương án.
  *             - Vòng tình huống : mỗi phương án có e = [kinh tế, hạnh phúc, giáo dục]
  *             - Vòng lý thuyết  : phương án đúng đặt correct: true
  *   lesson  : câu liên hệ giáo trình, hiện lên màn hình sau khi công bố kết quả
  *
- * Cứ 3 vòng tình huống thì có 1 vòng lý thuyết (vòng 4, 8, 12).
- * Vòng lý thuyết trả lời đúng được cộng CẢ 3 chỉ số.
- * 3 vòng cuối là case ông Hùng, hệ số x3.
+ * Nhịp 15 vòng: 3 tình huống → 1 lý thuyết → 3 tình huống → 1 lý thuyết →
+ * 3 tình huống → rồi 4 câu lý thuyết liền một mạch làm chặng cuối.
+ * Vòng lý thuyết chính là vòng sự kiện: có màn công bố, hiệu ứng riêng,
+ * và thưởng tốc độ tính theo từng giây.
  */
 
-// Điểm thưởng khi trả lời đúng câu lý thuyết (cộng đều cả 3 chỉ số)
-const THEORY_BONUS = 12;
-// Điểm thưởng mỗi câu đúng ở vòng case ông Hùng (đã nhân hệ số 3)
-const CASE_BONUS = 15;
+// Cộng cho mọi câu lý thuyết trả lời đúng, bất kể nhanh chậm (đều cả 3 chỉ số)
+const THEORY_BONUS = 5;
 
-// Thưởng TỐC ĐỘ ở vòng sự kiện: trả lời càng sớm cộng càng nhiều, tối đa bằng
-// con số dưới đây, giảm tuyến tính về 0 khi hết giờ.
-// Đây là phần cộng THÊM lên trên mức cơ bản ở trên — đội trả lời đúng mà chậm
-// vẫn nhận đủ mức cũ, không ai bị thiệt đi so với trước.
-const THEORY_SPEED_BONUS = 6;
-const CASE_SPEED_BONUS = 8;
+// Thưởng tốc độ: MỖI GIÂY còn lại trên đồng hồ ăn thêm ngần này điểm.
+// Để 1 nghĩa là đồng hồ tụt 1 giây thì phần thưởng tụt đúng 1 điểm — con số
+// đội nhìn trên đồng hồ chính là số điểm thưởng đang còn.
+const SPEED_PER_SECOND = 1;
 
 const ROUNDS = [
   /* ============ VÒNG 1 ============ */
   {
     type: 'situation',
-    tag: 'Chăm sóc người cao tuổi',
-    seconds: 30,
-    title: 'Ông bà không kham nổi việc đưa đón cháu',
-    text: 'Ông bà 68 tuổi, sức khoẻ giảm rõ rệt, không còn đủ sức đưa đón hai cháu đi học mỗi ngày. Gia đình bạn quyết định thế nào?',
+    tag: 'Cân bằng công việc – gia đình',
+    seconds: 35,
+    title: 'Dự án lớn đúng lúc con cần kèm học',
+    text: 'Công ty giao dự án lớn, làm thêm giờ sẽ có thưởng rất cao. Nhưng đó cũng là lúc con bạn cần kèm cặp học hành. Bạn chọn?',
     options: [
-      { key: 'A', text: 'Vẫn để ông bà đưa đón như cũ, đó là "nếp nhà", con cái không can thiệp', e: [5, -12, -5] },
-      { key: 'B', text: 'Thuê xe đưa đón, thông báo cho ông bà là từ nay ông bà nghỉ', e: [-10, -4, 0] },
-      { key: 'C', text: 'Họp gia đình hỏi ý ông bà trước; thuê xe đưa đón nhưng ông bà vẫn ra cổng đón cháu mỗi chiều', e: [-5, 15, 10] },
-      { key: 'D', text: 'Mai nghỉ việc ở nhà lo toàn bộ', e: [-20, 4, 0] }
+      { key: 'A', text: 'Làm thêm để lấy thưởng', e: [20, -10, -10] },
+      { key: 'B', text: 'Từ chối dự án để ở nhà với con', e: [-20, 10, 10] },
+      { key: 'C', text: 'Làm nhưng thuê gia sư giỏi cho con', e: [10, -5, 5] },
+      { key: 'D', text: 'Làm nửa thời gian, dành nửa tối cho con', e: [0, 5, 5] }
     ],
-    best: 'C',
-    lesson: 'Phương án C đúng ở chỗ giữ được **quyền quyết định** cho ông bà. Trong gia đình mới, người cao tuổi là **chủ thể** có quyền quyết định về đời sống của mình, không phải đối tượng được sắp đặt. Phương án D còn đẩy gánh nặng chăm sóc lên vai người phụ nữ — đi ngược tinh thần giải phóng phụ nữ khỏi lao động gia đình nặng nhọc.'
+    best: 'D',
+    lesson: 'Gia đình vừa là **tế bào của xã hội**, vừa là **tổ ấm mang lại giá trị hạnh phúc**. Phương án A và B đều hy sinh một chiều: A bỏ đói tổ ấm để chạy theo kinh tế, B bỏ đói kinh tế trong khi phát triển kinh tế hộ gia đình là một trong bốn phương hướng xây dựng gia đình Việt Nam.\n\nPhương án C đúng một nửa — thuê gia sư là **xã hội hoá giáo dục**, nhưng tiền không mua được sự có mặt của cha mẹ. D giữ được cả ba vì nó **thương lượng** thay vì đánh đổi.'
   },
 
   /* ============ VÒNG 2 ============ */
   {
     type: 'situation',
-    tag: 'Bình đẳng giới',
-    seconds: 30,
-    title: 'Ai làm việc nhà?',
-    text: 'Hai vợ chồng cùng đi làm 8 tiếng như nhau. Về đến nhà, việc bếp núc – giặt giũ – dọn dẹp chia thế nào?',
+    tag: 'Kinh tế và tổ chức tiêu dùng',
+    seconds: 35,
+    title: 'Đổi xe sang hay để dành học phí?',
+    text: 'Vợ chồng bạn tranh cãi về việc chi tiêu. Vợ muốn dùng tiền tiết kiệm để đổi xe sang, chồng muốn để dành cho con học trường quốc tế.',
     options: [
-      { key: 'A', text: 'Vợ lo hết, vì "đàn ông không quen bếp núc"', e: [0, -15, -5] },
-      { key: 'B', text: 'Chia đôi theo lịch cụ thể dán ở bếp, con lớn cũng có phần việc', e: [0, 15, 10] },
-      { key: 'C', text: 'Thuê giúp việc toàn thời gian, hai vợ chồng dồn sức tăng ca', e: [-15, -5, -5] },
-      { key: 'D', text: 'Ai rảnh người đó làm, không quy định gì cả', e: [0, 0, -2] }
+      { key: 'A', text: 'Nghe vợ đổi xe để giải toả căng thẳng', e: [-10, 10, -5] },
+      { key: 'B', text: 'Gửi tiền học phí cho con ngay', e: [-10, -5, 15] },
+      { key: 'C', text: 'Thống nhất gửi tiết kiệm, giữ lại khoản chi vừa phải', e: [0, 5, 5] },
+      { key: 'D', text: 'Chỉ nghe theo chồng, sống tằn tiện', e: [10, -10, 0] }
     ],
-    best: 'B',
-    lesson: 'Đây là **chế độ hôn nhân tiến bộ**: vợ chồng bình đẳng, có nghĩa vụ và quyền ngang nhau. Cho con tham gia việc nhà còn thực hiện luôn **chức năng nuôi dưỡng, giáo dục** — dạy con lao động và trách nhiệm. Phương án A là tàn dư của tư tưởng gia trưởng cần xoá bỏ.'
+    best: 'C',
+    lesson: 'Đây là **chức năng kinh tế và tổ chức tiêu dùng**: gia đình không chỉ kiếm tiền mà còn phải quyết định tiêu tiền vào đâu cho cả nhà cùng có lợi.\n\nĐiều đáng chú ý là A và D sai không phải vì chọn xe hay chọn học, mà vì **một người áp đặt lên người kia**. Chế độ hôn nhân tiến bộ đòi hỏi vợ chồng **bình đẳng, có quyền và nghĩa vụ ngang nhau** — kể cả trong chuyện tiền bạc.\n\n> Quyết định đúng mà đạt được bằng cách áp đặt thì vẫn làm hỏng quan hệ vợ chồng.'
   },
 
   /* ============ VÒNG 3 ============ */
   {
     type: 'situation',
-    tag: 'Nuôi dạy con cái',
-    seconds: 30,
-    title: 'Con xin học thêm 3 môn',
-    text: 'Con đang học lớp 8, xin học thêm 3 môn để thi trường chuyên. Học phí bằng khoảng 1/3 thu nhập cả nhà.',
+    tag: 'Giáo dục và định hướng nghề',
+    seconds: 35,
+    title: 'Nghề truyền thống hay lập trình?',
+    text: 'Ông bà nội muốn cháu theo truyền thống gia đình (học nghề thủ công), nhưng con bạn muốn học lập trình (công nghệ).',
     options: [
-      { key: 'A', text: 'Đồng ý cả 3 môn, cắt mọi khoản chi khác của gia đình', e: [-20, -6, 15] },
-      { key: 'B', text: 'Bàn với con, chọn 1 môn con yếu nhất; 2 môn còn lại tự học, bố mẹ kèm 30 phút mỗi tối', e: [-7, 10, 12] },
-      { key: 'C', text: 'Từ chối: "ngày xưa bố mẹ có học thêm đâu mà vẫn nên người"', e: [0, -10, -12] },
-      { key: 'D', text: 'Vay tiền cho con học đủ cả 3 môn', e: [-25, -10, 15] }
+      { key: 'A', text: 'Bắt con nghe ông bà để giữ nếp nhà', e: [0, -10, -5] },
+      { key: 'B', text: 'Cấm ông bà can thiệp, ép con học lập trình', e: [0, -5, 5] },
+      { key: 'C', text: 'Giải thích cho con và ông bà, tìm hướng dung hoà', e: [0, 10, 10] },
+      { key: 'D', text: 'Mặc kệ, để con tự quyết', e: [-5, 0, -5] }
     ],
-    best: 'B',
-    lesson: 'Giáo dục gia đình đã được **xã hội hoá** — nhà trường và dịch vụ giáo dục gánh phần lớn. Nhưng gia đình vẫn là **chủ thể giáo dục đầu tiên và suốt đời**. Việc bố mẹ kèm con 30 phút mỗi tối chính là giữ lại phần mà không dịch vụ nào thay được. Phương án A và D bỏ quên **chức năng kinh tế và tổ chức tiêu dùng**: chi tiêu vượt khả năng thì cả nhà cùng khổ.'
+    best: 'C',
+    lesson: 'Đây là **gia đình quá độ** đúng nghĩa: cái cũ chưa mất hẳn, cái mới chưa định hình xong, hai thế hệ va nhau ngay trong một mái nhà.\n\nA giữ nếp nhà bằng cách hy sinh đứa cháu; B bảo vệ đứa cháu bằng cách gạt ông bà ra rìa. Cả hai đều **cắt đứt một quan hệ** để giữ quan hệ còn lại. D nghe có vẻ tôn trọng con nhưng thực chất là **bỏ chức năng giáo dục** — buông tay không phải là tôn trọng.'
   },
 
-  /* ============ VÒNG 4 — LÝ THUYẾT (EVENT) ============ */
+  /* ============ VÒNG 4 — CÂU LÝ THUYẾT ============ */
   {
     type: 'theory',
-    tag: 'Bồi dưỡng kiến thức gia đình',
-    seconds: 20,
-    title: 'Câu 1 — Khái niệm gia đình',
-    text: 'Gia đình được hình thành, duy trì và củng cố chủ yếu dựa trên MẤY quan hệ cơ bản?',
+    tag: 'Bồi dưỡng kiến thức',
+    seconds: 30,
+    title: 'Câu 1 — Cơ sở hình thành gia đình',
+    text: 'Cơ sở hình thành gia đình trong thời kỳ quá độ lên chủ nghĩa xã hội dựa trên ba mối quan hệ cơ bản nào?',
     options: [
-      { key: 'A', text: '2 quan hệ: hôn nhân và huyết thống' },
-      { key: 'B', text: '3 quan hệ: hôn nhân, huyết thống và nuôi dưỡng', correct: true },
-      { key: 'C', text: '4 quan hệ: hôn nhân, huyết thống, nuôi dưỡng và kinh tế' },
-      { key: 'D', text: '3 quan hệ: hôn nhân, huyết thống và kinh tế' }
+      { key: 'A', text: 'Quan hệ hôn nhân, quan hệ huyết thống và quan hệ nuôi dưỡng', correct: true },
+      { key: 'B', text: 'Quan hệ tình yêu, quan hệ kinh tế và quan hệ giáo dục' },
+      { key: 'C', text: 'Quan hệ sản xuất, quan hệ pháp lý và quan hệ xã hội' },
+      { key: 'D', text: 'Quan hệ dòng họ, quan hệ chính trị và quan hệ tâm lý' }
     ],
-    lesson: 'Ba quan hệ cơ bản: **hôn nhân** (quan hệ khởi đầu), **huyết thống** (cha mẹ – con cái, giữa các thế hệ), **nuôi dưỡng** (nghĩa vụ vật chất và tinh thần, được pháp luật thừa nhận). Lưu ý quan hệ nuôi dưỡng là quan hệ **hai chiều**: cha mẹ nuôi con khi con nhỏ, con phụng dưỡng cha mẹ khi cha mẹ già.'
+    lesson: 'Ba quan hệ cơ bản: **hôn nhân** (quan hệ khởi đầu), **huyết thống** (cha mẹ – con cái, giữa các thế hệ), **nuôi dưỡng** (nghĩa vụ vật chất và tinh thần, được pháp luật thừa nhận).\n\nLưu ý quan hệ nuôi dưỡng là quan hệ **hai chiều**: cha mẹ nuôi con khi con nhỏ, con phụng dưỡng cha mẹ khi cha mẹ già. Chính quan hệ nuôi dưỡng làm nên gia đình ở những trường hợp không có huyết thống — con nuôi vẫn là con.'
   },
 
   /* ============ VÒNG 5 ============ */
   {
     type: 'situation',
-    tag: 'Cân bằng công việc – gia đình',
-    seconds: 30,
-    title: 'Cơ hội thăng chức',
-    text: 'Bạn được đề nghị thăng chức, lương tăng 40%, nhưng phải đi công tác 2 tuần mỗi tháng.',
+    tag: 'Chăm sóc người cao tuổi',
+    seconds: 35,
+    title: 'Cha mẹ già muốn ở lại quê',
+    text: 'Cha mẹ già muốn ở quê, bạn muốn đón lên thành phố để chăm sóc y tế. Cha mẹ từ chối vì đã sống quen ở quê.',
     options: [
-      { key: 'A', text: 'Nhận ngay, cơ hội hiếm có, gia đình sẽ thông cảm', e: [20, -15, -6] },
-      { key: 'B', text: 'Nhận, nhưng thoả thuận rút còn 1 tuần/tháng và gọi video với con mỗi tối', e: [12, 5, 2] },
-      { key: 'C', text: 'Từ chối để ở bên gia đình', e: [-5, 8, 0] },
-      { key: 'D', text: 'Nhận và bắt cả nhà chuyển theo nơi công tác', e: [15, -6, -10] }
+      { key: 'A', text: 'Cưỡng ép đón cha mẹ lên', e: [-5, -10, -5] },
+      { key: 'B', text: 'Để cha mẹ ở quê tự lo', e: [0, -20, -10] },
+      { key: 'C', text: 'Thuê dịch vụ chăm sóc tại quê', e: [-10, 5, 0] },
+      { key: 'D', text: 'Về quê thăm nom thường xuyên, thuyết phục từ từ', e: [-10, 15, 5] }
     ],
-    best: 'B',
-    lesson: 'Gia đình là **tế bào của xã hội** nhưng cũng là **tổ ấm mang lại giá trị hạnh phúc**. Phát triển kinh tế hộ gia đình là một trong bốn phương hướng xây dựng gia đình Việt Nam, nên phương án C không phải lúc nào cũng tối ưu. Vấn đề là **thương lượng**, không phải hy sinh một chiều.'
+    best: 'D',
+    lesson: 'Trong gia đình mới, người cao tuổi là **chủ thể có quyền quyết định về đời sống của mình**, không phải đối tượng để con cái sắp đặt. Vì thế A tuy xuất phát từ lòng hiếu nhưng vẫn sai về cách làm.\n\nC là **xã hội hoá việc chăm sóc** — hợp lý, nhưng dịch vụ chỉ thay được phần chăm sóc thể chất. Phần **thoả mãn nhu cầu tâm sinh lý, tình cảm** thì không cộng đồng nào làm thay gia đình được, nên D vẫn hơn.'
   },
 
   /* ============ VÒNG 6 ============ */
   {
     type: 'situation',
-    tag: 'Con nghiện mạng xã hội',
-    seconds: 30,
-    title: 'Con dùng điện thoại 6 tiếng mỗi ngày',
-    text: 'Con 14 tuổi dùng điện thoại trung bình 6 tiếng/ngày, điểm số sa sút, ít nói chuyện với cả nhà.',
+    tag: 'Bình đẳng giới',
+    seconds: 35,
+    title: 'Ai là trụ cột trong nhà?',
+    text: 'Vợ bạn muốn làm chủ gia đình, nhưng theo quan niệm truyền thống, bạn phải là trụ cột. Bạn xử lý sao?',
     options: [
-      { key: 'A', text: 'Tịch thu điện thoại, cấm hoàn toàn', e: [0, -12, 5] },
-      { key: 'B', text: 'Cùng con lập thoả thuận giờ dùng; bố mẹ cũng cất điện thoại trong bữa cơm', e: [0, 12, 12] },
-      { key: 'C', text: 'Kệ, "lớn lên khắc tự biết điều chỉnh"', e: [0, -5, -15] },
-      { key: 'D', text: 'Thuê gia sư kèm cặp, còn chuyện điện thoại thì không nhắc tới', e: [-12, -5, 8] }
+      { key: 'A', text: 'Ép vợ phải nghe theo mình', e: [0, -15, 0] },
+      { key: 'B', text: 'Nhường quyền quyết định hoàn toàn cho vợ', e: [0, 0, 0] },
+      { key: 'C', text: 'Cùng bàn bạc, phân chia công việc theo năng lực', e: [5, 10, 5] },
+      { key: 'D', text: 'Ly thân để đỡ cãi vã', e: [-10, -20, -20] }
     ],
-    best: 'B',
-    lesson: 'Chức năng **nuôi dưỡng, giáo dục** không thực hiện được bằng mệnh lệnh. Gia đình giáo dục con chủ yếu bằng **nêu gương và lối sống hằng ngày** — bố mẹ cất điện thoại thì lời nói mới có trọng lượng. Đây cũng là **chức năng thoả mãn nhu cầu tâm sinh lý**: đứa trẻ tìm đến mạng xã hội thường vì thiếu kết nối trong chính gia đình mình.'
+    best: 'C',
+    lesson: 'Chú ý phương án B **không được điểm nào cả**, dù nghe rất "nhường nhịn". Đổi người áp đặt thì vẫn là áp đặt — chưa phải bình đẳng.\n\n**Bình đẳng không phải là đổi ngôi, mà là cùng bàn bạc.** Chế độ hôn nhân tiến bộ xác định vợ chồng có **quyền và nghĩa vụ ngang nhau** trong mọi vấn đề của gia đình. Phân chia theo năng lực chứ không theo giới tính chính là xoá bỏ tàn dư của tư tưởng gia trưởng.'
   },
 
   /* ============ VÒNG 7 ============ */
   {
     type: 'situation',
-    tag: 'Người thân gặp vấn đề sức khoẻ',
-    seconds: 30,
-    title: 'Bà nội nhập viện',
-    text: 'Bà nội nhập viện 2 tuần, cần người trực đêm. Cả nhà ai cũng bận đi làm.',
+    tag: 'Nuôi dưỡng, giáo dục',
+    seconds: 35,
+    title: 'Con bị ảnh hưởng xấu từ mạng xã hội',
+    text: 'Phát hiện con có hành vi tiêu cực do ảnh hưởng của mạng xã hội. Bạn sẽ?',
     options: [
-      { key: 'A', text: 'Thuê người chăm hoàn toàn, cả nhà đi làm bình thường', e: [-15, -12, 0] },
-      { key: 'B', text: 'Con cháu chia ca trực đêm, ban ngày thuê thêm điều dưỡng', e: [-8, 15, 5] },
-      { key: 'C', text: 'Mai nghỉ việc hẳn để trực toàn bộ', e: [-18, -4, -5] },
-      { key: 'D', text: 'Chỉ gửi tiền viện phí, không ai tới thăm vì quá bận', e: [-5, -22, -6] }
+      { key: 'A', text: 'Cấm đoán tuyệt đối, thu điện thoại', e: [0, -10, 0] },
+      { key: 'B', text: 'Mặc kệ, coi đó là xu thế hiện đại', e: [0, 0, -20] },
+      { key: 'C', text: 'Đồng hành cùng con, hướng dẫn chọn lọc thông tin', e: [0, 10, 15] },
+      { key: 'D', text: 'Chi tiền cho con đi học khoá tâm lý đắt tiền', e: [-15, 0, 5] }
     ],
-    best: 'B',
-    lesson: 'Nghĩa vụ phụng dưỡng cha mẹ là nghĩa vụ **pháp lý** theo Luật Hôn nhân và Gia đình, không chỉ là đạo lý — và là nghĩa vụ **không thể chuyển giao**. Dịch vụ chỉ **bổ trợ**, không **thay thế**. Phương án A và D chính là chỗ mà lời cảnh báo của ông Hùng trở thành đúng.'
+    best: 'C',
+    lesson: '**Chức năng nuôi dưỡng, giáo dục không thực hiện được bằng mệnh lệnh.** Gia đình giáo dục con chủ yếu bằng **nêu gương và lối sống hằng ngày**, nên A chỉ cắt được cái điện thoại chứ không cắt được nguyên nhân.\n\nD là phản xạ quen thuộc của thời nay: gặp vấn đề thì mua dịch vụ. Nhưng giáo dục gia đình đã được xã hội hoá phần lớn rồi, phần **còn lại mới là phần không ai thay được** — và đó đúng là phần D né tránh.'
   },
 
-  /* ============ VÒNG 8 — LÝ THUYẾT (EVENT) ============ */
+  /* ============ VÒNG 8 — CÂU LÝ THUYẾT ============ */
   {
     type: 'theory',
-    tag: 'Bồi dưỡng kiến thức gia đình',
-    seconds: 20,
-    title: 'Câu 2 — Biến đổi chức năng kinh tế',
-    text: 'Trong thời kỳ quá độ lên CNXH, gia đình Việt Nam chuyển từ đơn vị SẢN XUẤT sang chủ yếu là đơn vị gì?',
+    tag: 'Bồi dưỡng kiến thức',
+    seconds: 30,
+    title: 'Câu 2 — Tế bào của xã hội',
+    text: 'Tại sao gia đình được ví như là "tế bào của xã hội"?',
     options: [
-      { key: 'A', text: 'Đơn vị tiêu dùng', correct: true },
-      { key: 'B', text: 'Đơn vị sản xuất hàng hoá quy mô lớn' },
-      { key: 'C', text: 'Đơn vị phân phối của cải xã hội' },
-      { key: 'D', text: 'Đơn vị hành chính cơ sở' }
+      { key: 'A', text: 'Vì gia đình là đơn vị cơ sở sản xuất ra con người, quyết định sự tồn tại và phát triển của xã hội', correct: true },
+      { key: 'B', text: 'Vì gia đình là đơn vị cơ sở tạo ra của cải, góp phần duy trì hoạt động của xã hội' },
+      { key: 'C', text: 'Vì gia đình là đơn vị cơ sở giáo dục, góp phần hình thành những chuẩn mực chung của xã hội' },
+      { key: 'D', text: 'Vì gia đình là đơn vị cơ sở tổ chức đời sống, góp phần duy trì những giá trị chung của xã hội' }
     ],
-    lesson: 'Gia đình từ chỗ **tự sản xuất** phần lớn dịch vụ cho mình (tự nấu, tự chăm, tự đưa đón) chuyển sang **mua dịch vụ từ thị trường**. Đây là quy luật khách quan do trình độ phát triển của lực lượng sản xuất, **không phải là biểu hiện suy đồi đạo đức**. Câu hỏi đúng không phải "có nên thuê không" mà là "thời gian tiết kiệm được đem dùng vào đâu".'
+    lesson: 'Cả bốn phương án đều nói đúng một việc gia đình có làm, nhưng chỉ A nêu được **lý do gốc**: gia đình là nơi **tái sản xuất ra chính con người** — không có gia đình thì không có xã hội.\n\n> "Gia đình là tế bào của xã hội" — muốn có một xã hội lành mạnh thì phải quan tâm xây dựng tế bào gia đình tốt.\n\nB, C, D là những **chức năng khác** của gia đình, quan trọng nhưng các thiết chế xã hội khác cũng làm được phần nào.'
   },
 
   /* ============ VÒNG 9 ============ */
   {
     type: 'situation',
-    tag: 'Vai trò các thành viên',
-    seconds: 30,
-    title: '"Giờ ông bà thành người thừa"',
-    text: 'Sau khi gia đình thuê giúp việc, ông bà rảnh rỗi hẳn nhưng hay buồn. Một hôm ông nói: "Giờ ông bà thành người thừa trong nhà này rồi."',
+    tag: 'Xây dựng gia đình văn hoá',
+    seconds: 35,
+    title: 'Danh hiệu Gia đình văn hoá',
+    text: 'Bạn cần đạt danh hiệu "Gia đình văn hoá" để được công ty khen thưởng. Bạn sẽ?',
     options: [
-      { key: 'A', text: 'Động viên "ông bà cứ nghỉ ngơi cho khoẻ, đừng suy nghĩ nhiều"', e: [0, -8, -5] },
-      { key: 'B', text: 'Nhờ ông bà kể chuyện dòng họ cho cháu 30 phút mỗi tối và chủ trì mâm cơm Chủ nhật', e: [0, 18, 15] },
-      { key: 'C', text: 'Đăng ký cho ông bà đi du lịch dài ngày cho khuây khoả', e: [-15, 5, 0] },
-      { key: 'D', text: 'Trả lại toàn bộ việc nhà cho ông bà như trước', e: [8, -10, -5] }
+      { key: 'A', text: 'Làm hồ sơ giả để đạt thành tích', e: [10, -5, -10] },
+      { key: 'B', text: 'Bỏ qua, không quan tâm', e: [0, 0, 0] },
+      { key: 'C', text: 'Thắt chặt nếp sống gia đình, thực chất hoá các tiêu chí', e: [0, 10, 10] },
+      { key: 'D', text: 'Chỉ làm cho có lệ', e: [0, 0, -5] }
     ],
-    best: 'B',
-    lesson: 'Đây là chữ **GIỮ VAI TRÒ, KHÔNG CHỈ GIỮ NGƯỜI**. Ông bà phản ứng không chỉ vì lo mất nghĩa tình, mà vì **mất vai trò** — bị "cho về hưu" khỏi chính gia đình mình. Giải pháp là chuyển ông bà từ "lao động phục vụ" sang **"người giữ hồn gia đình"**: bỏ việc nặng, giữ việc mang giá trị. Đây cũng là cách cứu **kênh truyền tải văn hoá liên thế hệ** ông bà → cháu.'
+    best: 'C',
+    lesson: 'Xây dựng **gia đình văn hoá** là một chủ trương thật, nhưng giá trị của nó nằm ở **nếp sống thực chất** chứ không ở tấm bằng treo tường.\n\nA còn phản tác dụng kép: được tiền thưởng nhưng dạy con rằng gian dối là cách đạt mục tiêu — đúng thứ mà chức năng giáo dục của gia đình phải chống lại. Đây là ví dụ rõ nhất cho thấy **chỉ số kinh tế tăng không đồng nghĩa gia đình mạnh lên**.'
   },
 
   /* ============ VÒNG 10 ============ */
   {
     type: 'situation',
-    tag: 'Tổ chức đời sống gia đình',
-    seconds: 30,
-    title: '10 tiếng dôi ra mỗi tuần',
-    text: 'Nhờ dùng dịch vụ, cả nhà tiết kiệm được khoảng 10 tiếng mỗi tuần. Số thời gian đó dùng vào đâu?',
+    tag: 'Chức năng kinh tế',
+    seconds: 35,
+    title: 'Lời rủ đầu tư kiếm tiền nhanh',
+    text: 'Một người bạn rủ bạn đầu tư kinh doanh để kiếm tiền nhanh, mặc dù bạn thấy không minh bạch.',
     options: [
-      { key: 'A', text: 'Cả hai vợ chồng nhận thêm việc ngoài giờ để bù tiền thuê dịch vụ', e: [18, -18, -8] },
-      { key: 'B', text: '5 bữa tối chung mỗi tuần không điện thoại, Chủ nhật cả nhà cùng nấu ăn', e: [0, 20, 10] },
-      { key: 'C', text: 'Ai nghỉ ngơi theo ý người nấy, không quy định gì', e: [0, 0, 0] },
-      { key: 'D', text: 'Xếp kín lịch học thêm cho hai đứa con', e: [-10, -10, 12] }
+      { key: 'A', text: 'Tham gia để có tiền lo cho gia đình', e: [20, -15, -15] },
+      { key: 'B', text: 'Từ chối thẳng thừng', e: [0, 5, 5] },
+      { key: 'C', text: 'Tham gia thử xem sao', e: [-10, -5, -5] },
+      { key: 'D', text: 'Rủ cả gia đình cùng tham gia', e: [10, -20, -20] }
     ],
     best: 'B',
-    lesson: 'Đây là câu **then chốt của cả trò chơi**. Việc thuê dịch vụ tự nó không làm mất chức năng gia đình. Nguy cơ mất thật sự chỉ xảy ra khi gia đình dừng lại ở chỗ mua dịch vụ mà **không tái phân bổ thời gian cho nhau**. Chọn A thì đúng là lời cảnh báo của ông Hùng đã thành sự thật.'
+    lesson: 'Đây là vòng dễ mắc bẫy nhất: A cho **+20 kinh tế**, con số to nhất cả ván. Nhưng nó đổi lấy −15 hạnh phúc và −15 giáo dục.\n\nVì điểm chung cuộc lấy theo **chỉ số thấp nhất**, phương án hào nhoáng này thường **kéo tụt** thứ hạng chứ không nâng lên. Chức năng kinh tế của gia đình là tạo nguồn sống **ổn định và chính đáng**, không phải tối đa hoá thu nhập bằng mọi giá.'
   },
 
   /* ============ VÒNG 11 ============ */
   {
     type: 'situation',
-    tag: 'Truyền thống và hiện đại',
-    seconds: 30,
-    title: 'Tết: về quê hay đi du lịch?',
-    text: 'Ông muốn cả nhà về quê 5 ngày lo giỗ chạp và thăm họ hàng. Hai đứa con muốn đi du lịch biển.',
+    tag: 'Hôn nhân tiến bộ',
+    seconds: 35,
+    title: 'Mâu thuẫn lớn, nguy cơ đổ vỡ',
+    text: 'Bạn gặp mâu thuẫn lớn với vợ/chồng, khả năng đổ vỡ cao. Bạn sẽ?',
     options: [
-      { key: 'A', text: 'Theo ý ông, huỷ toàn bộ kế hoạch du lịch', e: [-5, 2, 5] },
-      { key: 'B', text: 'Về quê 3 ngày lo việc họ, rồi cả nhà (kể cả ông bà) đi biển gần đó 2 ngày', e: [-8, 15, 8] },
-      { key: 'C', text: 'Con cháu đi du lịch, ông bà tự về quê một mình', e: [-8, -15, -6] },
-      { key: 'D', text: 'Không đi đâu cả, ở nhà cho tiết kiệm', e: [10, -8, 0] }
+      { key: 'A', text: 'Ly hôn ngay để giải thoát', e: [0, -10, -10] },
+      { key: 'B', text: 'Chịu đựng vì con cái', e: [0, -5, -5] },
+      { key: 'C', text: 'Cùng đi tư vấn tâm lý, nỗ lực hàn gắn', e: [-5, 15, 10] },
+      { key: 'D', text: 'Cãi vã cho bõ tức', e: [0, -15, -5] }
     ],
-    best: 'B',
-    lesson: 'Đây chính là phương hướng thứ ba của giáo trình: **kế thừa giá trị của gia đình truyền thống đồng thời tiếp thu những tiến bộ của nhân loại về gia đình**. Không phải chọn "hoặc truyền thống, hoặc hiện đại" — tư duy "hoặc – hoặc" là cái sai chung của cả ông Hùng lẫn vợ chồng Đức – Mai.'
+    best: 'C',
+    lesson: 'Hôn nhân tiến bộ bao gồm **tự nguyện** — và tự nguyện thì cũng bao hàm **quyền ly hôn** khi quan hệ đã thực sự chết. Giáo trình không coi ly hôn là điều xấu tuyệt đối, nên A chỉ bị trừ vừa phải chứ không phải phương án tệ nhất.\n\nB mới là điều đáng bàn: "chịu đựng vì con" thường được ca ngợi, nhưng một tổ ấm chỉ còn hình thức thì **không thực hiện được chức năng thoả mãn nhu cầu tâm sinh lý** cho ai cả — kể cả đứa con mà nó viện dẫn.\n\nC được điểm cao vì nó **cố gắng trước khi kết luận**.'
   },
 
-  /* ============ VÒNG 12 — LÝ THUYẾT (EVENT) ============ */
+  /* ============ VÒNG 12 — MỞ MÀN CHẶNG CUỐI ============ */
   {
     type: 'theory',
-    tag: 'Bồi dưỡng kiến thức gia đình',
-    seconds: 20,
-    title: 'Câu 3 — Chức năng gia đình',
-    text: 'Chức năng nào của gia đình NGÀY CÀNG giữ vị trí quan trọng hơn trong xã hội hiện đại?',
+    tag: 'Chặng cuối',
+    seconds: 30,
+    title: 'Câu 3 — Chức năng đặc thù',
+    text: 'Chức năng nào sau đây được giáo trình khẳng định là chức năng đặc thù của gia đình, không một cộng đồng nào có thể thay thế được?',
     options: [
-      { key: 'A', text: 'Tái sản xuất ra con người' },
-      { key: 'B', text: 'Kinh tế và tổ chức tiêu dùng' },
-      { key: 'C', text: 'Nuôi dưỡng, giáo dục' },
-      { key: 'D', text: 'Thoả mãn nhu cầu tâm sinh lý, duy trì tình cảm gia đình', correct: true }
+      { key: 'A', text: 'Chức năng kinh tế và tổ chức tiêu dùng trong đời sống gia đình' },
+      { key: 'B', text: 'Chức năng giáo dục và xã hội hoá các thành viên trong gia đình' },
+      { key: 'C', text: 'Chức năng tái sản xuất ra con người và duy trì thế hệ trong xã hội', correct: true },
+      { key: 'D', text: 'Chức năng chính trị và tham gia quản lý các hoạt động xã hội' }
     ],
-    lesson: 'Khi nhiều chức năng khác được **xã hội hoá** (giáo dục chuyển sang nhà trường, sản xuất chuyển ra thị trường), thì chức năng **thoả mãn nhu cầu tâm sinh lý, duy trì tình cảm** lại tăng lên. Trước áp lực của xã hội hiện đại, gia đình ngày càng là chỗ dựa tinh thần mà không thiết chế nào thay thế được.'
+    lesson: 'Từ khoá là **"không cộng đồng nào thay thế được"**. Kinh tế thì doanh nghiệp làm được, giáo dục thì nhà trường làm được — nhưng **tái sản xuất ra con người** thì chỉ gia đình.\n\nĐây cũng là chức năng nối thẳng gia đình với xã hội: nó quyết định **mật độ dân cư và nguồn nhân lực** của cả quốc gia, nên vừa là việc riêng của mỗi nhà vừa là việc chung của toàn xã hội.'
   },
 
-  /* ============ VÒNG 13, 14, 15 — CASE ÔNG HÙNG (hệ số x3) ============ */
+  /* ============ VÒNG 13 ============ */
   {
-    type: 'case',
-    tag: 'Case gia đình ông Hùng · Câu 1/3',
-    seconds: 40,
-    title: 'Bản chất mâu thuẫn là gì?',
-    text: 'Ông Hùng (68 tuổi) phản đối kịch liệt khi vợ chồng con trai là Đức – Mai đề nghị thuê giúp việc theo giờ và gửi cháu đi day-care. Ông nói con cháu "thuê người làm thay chữ hiếu". Theo lý luận Chương 7, BẢN CHẤT của mâu thuẫn này là gì?',
+    type: 'theory',
+    tag: 'Chặng cuối',
+    seconds: 30,
+    title: 'Câu 4 — Giải phóng phụ nữ',
+    text: 'Theo V.I.Lênin, bước đi chủ yếu để thủ tiêu "chế độ nô lệ gia đình" và giải phóng phụ nữ là gì?',
     options: [
-      { key: 'A', text: 'Xung đột giữa người có hiếu và người bất hiếu' },
-      { key: 'B', text: 'Xung đột giữa hai mô hình tổ chức chức năng gia đình, trong quá trình chuyển từ xã hội nông nghiệp – truyền thống sang công nghiệp – đô thị', correct: true },
-      { key: 'C', text: 'Xung đột về tiền bạc giữa hai thế hệ trong gia đình' },
-      { key: 'D', text: 'Xung đột do ông Hùng bảo thủ, không chịu tiếp thu cái mới' }
+      { key: 'A', text: 'Phát triển kinh tế thị trường và mở rộng các cơ hội việc làm' },
+      { key: 'B', text: 'Xoá bỏ chế độ tư hữu về tư liệu sản xuất và tạo cơ sở bình đẳng', correct: true },
+      { key: 'C', text: 'Mở rộng giáo dục công cộng và nâng cao trình độ của phụ nữ' },
+      { key: 'D', text: 'Cải thiện quan hệ hôn nhân và hoàn thiện các quy định pháp luật' }
     ],
-    lesson: 'Nhìn thành "có hiếu – bất hiếu" là cách nhìn **bề mặt**. Ông Hùng đồng nhất **chức năng** với **hình thức thực hiện chức năng** làm một: với ông, có hiếu nghĩa là **tự tay** làm. Đức – Mai tách hai thứ đó ra, nhưng lại quên mất phần tình cảm không thể thuê được.'
+    lesson: 'A, C, D đều là những việc **cần làm**, nhưng theo Lênin chúng chỉ là biện pháp bề mặt. Gốc rễ của bất bình đẳng nam nữ nằm ở **chế độ tư hữu về tư liệu sản xuất** — nó biến gia đình thành một đơn vị kinh tế mà người phụ nữ lệ thuộc.\n\n> Xoá bỏ chế độ tư hữu mới tạo được **cơ sở kinh tế** cho bình đẳng thật sự, chứ không dừng ở bình đẳng ghi trên giấy.'
   },
+
+  /* ============ VÒNG 14 ============ */
   {
-    type: 'case',
-    tag: 'Case gia đình ông Hùng · Câu 2/3',
-    seconds: 40,
-    title: 'Chức năng nào bị đe doạ nghiêm trọng nhất?',
-    text: 'Trong tình huống trên, chức năng nào bị đe doạ nghiêm trọng nhất — và trớ trêu là CẢ HAI BÊN đều đang vì chính chức năng đó mà tranh cãi?',
+    type: 'theory',
+    tag: 'Chặng cuối',
+    seconds: 30,
+    title: 'Câu 5 — Chế độ hôn nhân tiến bộ',
+    text: 'Nội dung cơ bản của chế độ hôn nhân tiến bộ trong thời kỳ quá độ lên chủ nghĩa xã hội là gì?',
     options: [
-      { key: 'A', text: 'Tái sản xuất ra con người' },
-      { key: 'B', text: 'Kinh tế và tổ chức tiêu dùng' },
-      { key: 'C', text: 'Nuôi dưỡng, giáo dục' },
-      { key: 'D', text: 'Thoả mãn nhu cầu tâm sinh lý, duy trì tình cảm gia đình', correct: true }
+      { key: 'A', text: 'Hôn nhân tự nguyện, một vợ một chồng, bình đẳng và được pháp luật bảo đảm', correct: true },
+      { key: 'B', text: 'Hôn nhân tự nguyện, nhiều vợ nhiều chồng, bình đẳng và được pháp luật bảo đảm' },
+      { key: 'C', text: 'Hôn nhân do gia đình sắp đặt, một vợ một chồng và được pháp luật bảo đảm' },
+      { key: 'D', text: 'Hôn nhân dựa trên địa vị xã hội, ưu tiên truyền thống và không cần pháp luật' }
     ],
-    lesson: 'Đức – Mai muốn cha mẹ có bác sĩ theo dõi huyết áp và có bạn bè trò chuyện — **đúng là** nhu cầu tâm sinh lý. Ông Hùng muốn được ở giữa con cháu — **cũng đúng là** nhu cầu tâm sinh lý. Vấn đề nằm chỗ khác: quyết định được đưa ra **CHO** ông bà chứ không phải **CÙNG** ông bà. Chính **cách ra quyết định**, chứ không phải nội dung quyết định, mới là thứ gây tổn thương.'
+    lesson: 'Bốn chữ khoá phải đủ cả bốn: **tự nguyện · một vợ một chồng · vợ chồng bình đẳng · được pháp luật bảo đảm**.\n\nThiếu chữ cuối thì ba chữ đầu chỉ là mong muốn. Hôn nhân được đăng ký và bảo hộ bằng pháp luật chính là thứ biến quyền bình đẳng thành **quyền có thể đòi được** khi bị xâm phạm.'
   },
+
+  /* ============ VÒNG 15 ============ */
   {
-    type: 'case',
-    tag: 'Case gia đình ông Hùng · Câu 3/3',
-    seconds: 40,
-    title: 'Giải pháp dung hoà',
-    text: 'Đâu là hướng giải quyết đúng tinh thần "xây dựng gia đình Việt Nam trong thời kỳ quá độ lên CNXH"?',
+    type: 'theory',
+    tag: 'Chặng cuối',
+    seconds: 30,
+    title: 'Câu 6 — Gia đình quá độ',
+    text: 'Thuật ngữ "gia đình quá độ" được dùng để chỉ hiện tượng nào trong xã hội Việt Nam hiện nay?',
     options: [
-      { key: 'A', text: 'Giữ nguyên mô hình cũ, tuyệt đối không thuê dịch vụ, ông bà tiếp tục lo cơm nước và đưa đón cháu' },
-      { key: 'B', text: 'Thuê dịch vụ trọn gói, con cái tập trung kiếm tiền để lo cho cha mẹ đầy đủ về vật chất' },
-      { key: 'C', text: 'Dịch vụ gánh việc nặng, còn gia đình giữ bốn thứ: quyền quyết định của ông bà, vai trò của ông bà, thời gian bên nhau, và trách nhiệm phụng dưỡng trực tiếp', correct: true },
-      { key: 'D', text: 'Đưa ông bà vào viện dưỡng lão ở hẳn để luôn có bác sĩ theo dõi sức khoẻ' }
+      { key: 'A', text: 'Gia đình đang chuyển biến từ xã hội nông nghiệp cổ truyền sang xã hội công nghiệp hiện đại', correct: true },
+      { key: 'B', text: 'Gia đình đang chuyển biến từ xã hội truyền thống sang xã hội hiện đại và không còn giá trị cũ' },
+      { key: 'C', text: 'Gia đình đang chuyển biến từ xã hội nông nghiệp sang xã hội công nghiệp và không còn chức năng kinh tế' },
+      { key: 'D', text: 'Gia đình đang chuyển biến từ xã hội cổ truyền sang xã hội hiện đại và chỉ còn một thế hệ' }
     ],
-    lesson: 'Đây là công thức **4 GIỮ**: GIỮ QUYỀN QUYẾT ĐỊNH · GIỮ VAI TRÒ · GIỮ THỜI GIAN BÊN NHAU · GIỮ TRÁCH NHIỆM PHỤNG DƯỠNG. Phương án A ép hai người 68 tuổi sức khoẻ suy giảm tiếp tục gánh việc nặng — đó là **bất hiếu núp bóng truyền thống**. Phương án B biến chữ "thuê" thành vật thay thế cho chữ "thương".\n\n> *Hiện đại hoá gia đình không phải là thay thế tình thân bằng dịch vụ. Đó là dùng dịch vụ để gánh bớt phần việc, nhằm dành lại thời gian cho phần mà chỉ người thân mới làm được.*'
+    lesson: 'B, C, D sai đúng ở **vế sau**: "không còn giá trị cũ", "không còn chức năng kinh tế", "chỉ còn một thế hệ". Quá độ nghĩa là **đang chuyển**, chứ không phải đã cắt đứt với cái cũ.\n\nĐó cũng là toàn bộ tinh thần của ván chơi hôm nay: gia đình Việt Nam hiện nay mang trong mình cả cái truyền thống lẫn cái hiện đại, và nhiệm vụ là **kế thừa có chọn lọc** — giữ cái tốt của nếp nhà cũ, tiếp thu cái tiến bộ của đời sống mới, hướng tới gia đình *no ấm, tiến bộ, hạnh phúc, văn minh*.'
   }
 ];
 
-module.exports = { ROUNDS, THEORY_BONUS, CASE_BONUS, THEORY_SPEED_BONUS, CASE_SPEED_BONUS };
+module.exports = { ROUNDS, THEORY_BONUS, SPEED_PER_SECOND };

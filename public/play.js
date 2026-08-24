@@ -33,7 +33,7 @@ function statsHtml(stats, delta) {
     return `<div class="stat ${cls}">
       <div class="lbl">${icon} ${label}</div>
       <div class="val">${v}${d ? `<span class="delta ${d > 0 ? 'up' : 'down'}">${sign(d)}</span>` : ''}</div>
-      <div class="bar"><i style="width:${Math.min(100, v / 2)}%"></i></div>
+      <div class="bar"><i style="width:${Math.min(100, v / 3)}%"></i></div>
     </div>`;
   };
   return `<div class="stats">
@@ -111,7 +111,7 @@ const handlers = {
     // Overlay che luôn các nút nên đội không bấm sớm được; server cũng chặn thêm một lớp nữa
     if (m.intro) await playEventIntro(m.intro);
     // Giấy vụn rơi SUỐT vòng sự kiện, không chỉ lúc công bố
-    if (round.type !== 'situation') startEventAmbient(round.type === 'case' ? 'case' : 'theory');
+    if (round.type !== 'situation') startEventAmbient(round.finalBlock ? 'case' : 'theory');
     else stopEventAmbient();
     startTimer();
   },
@@ -159,12 +159,12 @@ const handlers = {
 
 /* ---------- render ---------- */
 
-const TAG_CLASS = { situation: '', theory: 'theory', case: 'case' };
+const pillClass = (r) => r.type !== 'theory' ? '' : (r.finalBlock ? 'case' : 'theory');
 
 function renderQuestion() {
   $('scAnswer').classList.toggle('ev-on', round.type !== 'situation');
-  $('scAnswer').classList.toggle('ev-case', round.type === 'case');
-  $('pTag').className = 'pill ' + TAG_CLASS[round.type];
+  $('scAnswer').classList.toggle('ev-case', !!round.finalBlock);
+  $('pTag').className = 'pill ' + pillClass(round);
   $('pTag').textContent = round.tag;
   $('pTitle').textContent = round.title;
   $('pText').textContent = round.text;

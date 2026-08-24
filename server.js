@@ -12,15 +12,16 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
-const {
-  ROUNDS, THEORY_BONUS, CASE_BONUS, THEORY_SPEED_BONUS, CASE_SPEED_BONUS
-} = require('./game-data');
+const { ROUNDS, THEORY_BONUS, SPEED_PER_SECOND } = require('./game-data');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 const STAT_MIN = 0;
-const STAT_MAX = 200;
+// Trần chỉ số. Nới rộng hơn mức 200 cũ vì thưởng tốc độ theo giây cộng khá
+// nhiều ở 6 vòng lý thuyết — đụng trần là các đội hoà điểm nhau hết, mất
+// hẳn ý nghĩa xếp hạng.
+const STAT_MAX = 300;
 const START_STATS = { eco: 50, hap: 50, edu: 50 };
 const MAX_TEAMS = 12;              // cho phép dư ra vài đội phòng khi cần
 const ROOM_TTL_MS = 4 * 60 * 60e3; // xoá phòng bỏ hoang sau 4 giờ
@@ -134,10 +135,14 @@ function standingsOf(room) {
 function publicRound(idx) {
   const r = ROUNDS[idx];
   if (!r) return null;
+  // Câu lý thuyết nằm trong cụm nhiều câu liền nhau (chặng cuối) được client
+  // đổi sang tông cam đào, cho khác với câu lý thuyết lẻ xen giữa ván.
+  const near = (d) => ROUNDS[idx + d] && ROUNDS[idx + d].type === 'theory';
   return {
     index: idx,
     total: ROUNDS.length,
     type: r.type,
+    finalBlock: r.type === 'theory' && (near(-1) || near(1)),
     tag: r.tag,
     title: r.title,
     text: r.text,
@@ -186,29 +191,29 @@ function sendTeamSelf(room, team) {
 const INTRO_MS = 3200;   // thời lượng màn công bố câu sự kiện
 
 /** Vòng nào được mở màn bằng hiệu ứng công bố?
- *  - Mọi vòng lý thuyết (4, 8, 12)
- *  - Chỉ vòng CASE ĐẦU TIÊN (13). Vòng 14, 15 không lặp lại cho đỡ lê thê. */
+ *  Chỉ vòng lý thuyết MỞ ĐẦU một cụm — tức vòng lý thuyết mà vòng ngay trước
+ *  nó không phải lý thuyết. Với bộ đề hiện tại là vòng 4, 8 và 12.
+ *  Vòng 13–15 nằm trong cụm cuối nên không lặp lại màn công bố cho đỡ lê thê. */
 function introFor(idx) {
   const r = ROUNDS[idx];
-  if (!r) return null;
-  if (r.type === 'theory') {
-    return {
-      ms: INTRO_MS, kind: 'theory',
-      eyebrow: 'Câu sự kiện',
-      title: 'Câu lý thuyết',
-      subtitle: `Đúng được +${THEORY_BONUS} cho cả ba chỉ số — bấm càng sớm cộng thêm tới +${THEORY_SPEED_BONUS}`
-    };
-  }
-  if (r.type === 'case' && ROUNDS[idx - 1] && ROUNDS[idx - 1].type !== 'case') {
-    const n = ROUNDS.filter(x => x.type === 'case').length;
-    return {
-      ms: INTRO_MS, kind: 'case',
-      eyebrow: 'Phần đặc biệt · Hệ số ×3',
-      title: 'Case gia đình ông Hùng',
-      subtitle: `${n} câu cuối, mỗi câu đúng +${CASE_BONUS} cho cả ba chỉ số — bấm càng sớm cộng thêm tới +${CASE_SPEED_BONUS}`
-    };
-  }
-  return null;
+  if (!r || r.type !== 'theory') return null;
+  const prev = ROUNDS[idx - 1];
+  if (prev && prev.type === 'theory') return null;
+
+  // Cụm cuối gồm nhiều câu lý thuyết liền nhau thì đổi sang tông cam đào và
+  // báo trước là còn mấy câu, để cả lớp biết đang vào chặng nước rút.
+  let n = 0;
+  while (ROUNDS[idx + n] && ROUNDS[idx + n].type === 'theory') n++;
+  const isFinal = n > 1;
+  const max = THEORY_BONUS + r.seconds * SPEED_PER_SECOND;
+
+  return {
+    ms: INTRO_MS,
+    kind: isFinal ? 'case' : 'theory',
+    eyebrow: isFinal ? `Chặng cuối · ${n} câu liền` : 'Câu sự kiện',
+    title: isFinal ? 'Chặng cuối lý thuyết' : 'Câu lý thuyết',
+    subtitle: `Trả lời đúng được +${THEORY_BONUS} cho cả ba chỉ số, cộng thêm 1 điểm cho mỗi giây còn lại trên đồng hồ — nhanh nhất được +${max}`
+  };
 }
 
 function startRound(room, idx) {
@@ -245,32 +250,34 @@ function maybeAutoReveal(room) {
   }
 }
 
-const SPEED_BONUS = { theory: THEORY_SPEED_BONUS, case: CASE_SPEED_BONUS };
-
 /**
- * Thưởng tốc độ ở vòng sự kiện, TÍNH THEO GIÂY CÒN LẠI TRÊN ĐỒNG HỒ:
+ * Thưởng tốc độ ở vòng lý thuyết — MỖI GIÂY CÒN LẠI TRÊN ĐỒNG HỒ LÀ 1 ĐIỂM:
  *
- *     speed = round(mức_tối_đa × giây_còn_lại / tổng_số_giây)
+ *     speed = giây_còn_lại × SPEED_PER_SECOND
  *
- * Làm tròn LÊN số giây còn lại cho khớp đúng con số các đội đang nhìn thấy trên
- * đồng hồ đếm ngược lúc bấm (host.js và play.js đều dùng `Math.ceil`). Nhờ vậy
- * người dẫn giải thích được ngay: "đồng hồ còn 15/20 giây thì ăn 3/4 mức thưởng".
- * Đừng đổi sang mili-giây — số thưởng sẽ không còn khớp với thứ trên màn hình.
+ * Đồng hồ tụt 1 giây thì phần thưởng tụt đúng 1 điểm, nên con số đội đang nhìn
+ * trên đồng hồ CHÍNH LÀ số điểm thưởng còn lại. Không cần giải thích công thức
+ * gì thêm với cả lớp.
+ *
+ * Làm tròn LÊN số giây cho khớp đúng con số hiện trên đồng hồ lúc bấm (host.js
+ * và play.js đều dùng `Math.ceil`). Đổi sang mili-giây là số thưởng hết khớp
+ * với thứ đang hiện trên màn hình.
  *
  * Cửa sổ trả lời bắt đầu ở `introUntil` chứ không phải lúc vòng bắt đầu, vì
- * `deadline` đã cộng sẵn INTRO_MS của màn công bố. Lấy `r.seconds` làm mẫu số là
- * đúng bằng độ dài cửa sổ đó — đừng thay bằng `deadline - roundStart`, sẽ tính
- * cả mấy giây overlay và đội nào cũng gần như được thưởng tối đa.
+ * `deadline` đã cộng sẵn INTRO_MS của màn công bố. Kẹp trên bằng `r.seconds` là
+ * đúng bằng độ dài cửa sổ đó — thiếu chỗ kẹp này thì đội bấm ngay lúc overlay
+ * vừa tắt sẽ ăn thêm cả mấy giây overlay.
  *
  * Chế độ thủ công trả về 0: lúc đó dấu thời gian là tốc độ BẤM CỦA HOST chứ
  * không phải tốc độ nghĩ của đội, đội nào được bấm trước sẽ ăn oan.
  */
 function speedBonusOf(room, r, team) {
-  const max = SPEED_BONUS[r.type] || 0;
-  if (!max || room.manualMode || !team.answeredAt) return { speed: 0, secondsLeft: 0 };
+  if (r.type !== 'theory' || room.manualMode || !team.answeredAt) {
+    return { speed: 0, secondsLeft: 0 };
+  }
   const raw = Math.ceil((room.deadline - team.answeredAt) / 1000);
   const secondsLeft = Math.min(r.seconds, Math.max(0, raw));
-  return { speed: Math.round(max * secondsLeft / r.seconds), secondsLeft };
+  return { speed: secondsLeft * SPEED_PER_SECOND, secondsLeft };
 }
 
 function revealRound(room) {
@@ -281,10 +288,10 @@ function revealRound(room) {
   room.phase = 'reveal';
 
   const correctKey = (r.options.find(o => o.correct) || {}).key || null;
-  const bonus = r.type === 'case' ? CASE_BONUS : THEORY_BONUS;
+  const bonus = THEORY_BONUS;
   // 0 ở vòng tình huống và ở chế độ thủ công — client dựa vào đây để biết có
   // nên hiện phần "trả lời nhanh" hay không
-  const speedMax = room.manualMode ? 0 : (SPEED_BONUS[r.type] || 0);
+  const speedMax = (r.type !== 'theory' || room.manualMode) ? 0 : r.seconds * SPEED_PER_SECOND;
   const results = [];
 
   for (const t of room.teams.values()) {

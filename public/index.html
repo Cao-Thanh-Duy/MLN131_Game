@@ -14,7 +14,7 @@
   .home-inner { max-width: 760px; width: 100%; position: relative; z-index: 2; }
 
   /* Nút tiếng nằm góc trên phải, không chen vào bố cục */
-  .sndslot { position: fixed; top: 18px; right: 20px; z-index: 20; }
+  .sndslot { position: fixed; top: 18px; right: 20px; z-index: 20; display: flex; align-items: center; gap: 10px; }
 
   .badge {
     display: inline-flex; align-items: center; gap: 9px;
@@ -139,7 +139,7 @@
 <body>
 
 <div class="floaties" id="floaties" aria-hidden="true"></div>
-<div class="sndslot"><button id="sndBtn" type="button"></button></div>
+<div class="sndslot"><button id="sndBtn" type="button"></button><input id="sndVol" type="range"></div>
 
 <div class="home">
   <div class="home-inner">
@@ -250,6 +250,7 @@
 })();
 
 Sound.mount(document.getElementById('sndBtn'));
+Sound.mountVolume(document.getElementById('sndVol'));
 Sound.music('lobbyHome');
 </script>
 </body>

@@ -118,12 +118,13 @@ Mỗi đội là một gia đình, bắt đầu với 3 chỉ số ở mức **5
 | Vòng | Loại | Cơ chế |
 |---|---|---|
 | 1, 2, 3 | Tình huống gia đình | Mỗi phương án cộng/trừ khác nhau lên 3 chỉ số. Không có phương án nào toàn thắng |
-| **4** | **Câu lý thuyết (event)** | Đúng → **+12 cả 3 chỉ số**, bấm càng sớm cộng thêm tới **+6** |
+| **4** | **Câu lý thuyết (event)** | Đúng → **+5 cả 3 chỉ số**, cộng thêm **1 điểm mỗi giây còn lại** |
 | 5, 6, 7 | Tình huống | |
 | **8** | **Câu lý thuyết (event)** | |
 | 9, 10, 11 | Tình huống | |
-| **12** | **Câu lý thuyết (event)** | |
-| 13, 14, 15 | **Case gia đình ông Hùng** | Hệ số ×3 — đúng mỗi câu **+15 cả 3 chỉ số**, bấm càng sớm cộng thêm tới **+8** |
+| **12 → 15** | **Chặng cuối — 4 câu lý thuyết liền** | Cùng cách tính, nhưng đổi sang tông cam đào |
+
+Vòng tình huống có **35 giây**, vòng lý thuyết **30 giây**.
 
 **Cách tính điểm:**
 
@@ -147,27 +148,30 @@ vững"* của giáo trình.
 Màn hình kết quả chỉ rõ chỉ số nào đang là mắt xích yếu, để đội biết phải cứu cái gì.
 Nếu hai đội hoà điểm thì đội có tổng 3 chỉ số cao hơn đứng trên.
 
-**Câu sự kiện có hiệu ứng riêng:** các vòng lý thuyết (4, 8, 12) và lúc mở màn phần case (vòng 13)
+**Câu sự kiện có hiệu ứng riêng:** các vòng lý thuyết mở đầu một cụm (vòng 4, 8 và 12)
 sẽ chiếu một màn công bố toàn màn hình bắn giấy vụn confetti trước khi hiện câu hỏi. Đồng hồ chỉ
 bắt đầu chạy sau khi màn này tắt nên các đội không bị mất giây trả lời nào. Suốt vòng đó, màn hình
-giữ viền nét đứt và ngả màu — tím cho câu lý thuyết, cam đào cho case ông Hùng — để cả lớp còn
+giữ viền nét đứt và ngả màu — tím cho câu lý thuyết lẻ, cam đào cho chặng cuối — để cả lớp còn
 nhận ra đây là câu ăn điểm lớn.
 
 **Ở vòng sự kiện, trả lời càng nhanh cộng càng nhiều.** Ngoài mức cơ bản, đội trả lời đúng còn
 được thưởng thêm **tính theo số giây còn lại trên đồng hồ**, giảm dần về 0 khi hết giờ:
 
 ```
-Thưởng tốc độ = mức tối đa × (giây còn lại ÷ tổng số giây)
+Được cộng = 5  +  số giây còn lại trên đồng hồ
 ```
 
-| | Cơ bản | Thưởng tốc độ | Tối đa |
-|---|---|---|---|
-| Câu lý thuyết (20 giây) | +12 | tới +6 | **+18** |
-| Case ông Hùng (40 giây) | +15 | tới +8 | **+23** |
+**Đồng hồ tụt 1 giây thì phần thưởng tụt đúng 1 điểm.** Con số các đội đang nhìn trên đồng hồ
+chính là số điểm thưởng còn lại — không cần giải thích công thức gì thêm với cả lớp.
 
-Ví dụ ở câu lý thuyết: bấm ngay khi đồng hồ còn 20/20 giây được **+6**; còn 13/20 giây được
-**+4**; còn 3/20 giây thì gần như không còn gì. Màn hình điện thoại in rõ "Bấm khi đồng hồ còn
-13/20 giây" để đội tự đối chiếu được.
+| Bấm khi đồng hồ còn | Thưởng tốc độ | Tổng cộng vào mỗi chỉ số |
+|---|---|---|
+| 30/30 giây | +30 | **+35** |
+| 20/30 giây | +20 | **+25** |
+| 10/30 giây | +10 | **+15** |
+| 1/30 giây | +1 | **+6** |
+
+Màn hình điện thoại in thẳng ra *"Bấm khi đồng hồ còn 22/30 giây"* để đội tự đối chiếu được.
 
 Thưởng này cộng **đều cả ba chỉ số** nên không phá bài học cân bằng — nó thưởng kiến thức và
 phản xạ, còn thứ quyết định thứ hạng vẫn là chỉ số yếu nhất. Đội trả lời đúng mà chậm vẫn nhận
@@ -184,7 +188,7 @@ phải tốc độ nghĩ của các đội — đội nào được bấm trư�
 | Nhạc nền phòng chờ | trang chủ, và màn tạo phòng / phòng chờ / kết thúc của người dẫn |
 | Nhạc nền lúc chơi | các vòng tình huống và màn công bố kết quả |
 | Tiếng thông báo | ngay khi màn công bố câu sự kiện hiện lên |
-| Nhạc riêng của câu sự kiện | suốt vòng lý thuyết và vòng case ông Hùng |
+| Nhạc riêng của câu sự kiện | suốt các vòng lý thuyết |
 | Tiếng "tinh" | mỗi khi có thêm một đội chốt đáp án |
 
 Góc trên bên phải có **nút bật/tắt tiếng**. Trình duyệt không cho phát nhạc trước khi bạn chạm
@@ -202,7 +206,7 @@ Toàn bộ nội dung nằm trong **một file duy nhất: `game-data.js`**. Kh�
 
 ```js
 {
-  type: 'situation',              // 'situation' | 'theory' | 'case'
+  type: 'situation',              // 'situation' | 'theory'
   tag: 'Chăm sóc người cao tuổi', // nhãn nhỏ hiện trên màn hình
   seconds: 30,                    // thời gian trả lời
   title: 'Tiêu đề ngắn',
@@ -210,7 +214,7 @@ Toàn bộ nội dung nằm trong **một file duy nhất: `game-data.js`**. Kh�
   options: [
     // Vòng tình huống: e = [kinh tế, hạnh phúc, giáo dục]
     { key: 'A', text: 'Phương án A', e: [5, -12, -5] },
-    // Vòng lý thuyết / case: đánh dấu đáp án đúng
+    // Vòng lý thuyết: đánh dấu đáp án đúng
     { key: 'B', text: 'Phương án B', correct: true }
   ],
   best: 'C',                      // (tuỳ chọn) phương án tối ưu, hiện vương miện 👑

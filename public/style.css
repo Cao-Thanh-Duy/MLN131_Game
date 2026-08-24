@@ -294,6 +294,32 @@ h1, h2, h3 {
   24%      { transform: rotate(0deg) }
 }
 
+/* Thanh kéo âm lượng — cùng ngôn ngữ nét mực + bóng cứng với nút bấm.
+   Phải vẽ tay cả track lẫn nút cho Chrome (-webkit) và Firefox (-moz). */
+.sndvol {
+  -webkit-appearance: none; appearance: none;
+  width: 104px; height: 14px; margin: 0; padding: 0;
+  background: linear-gradient(90deg, var(--lemon) var(--fill, 60%), var(--paper-2) var(--fill, 60%));
+  border: var(--lw) solid var(--line); border-radius: 999px;
+  box-shadow: var(--hard-sm); cursor: pointer;
+  transition: opacity .2s;
+}
+.sndvol:disabled { opacity: .4; cursor: not-allowed; }
+.sndvol::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--card); border: var(--lw) solid var(--line);
+  box-shadow: var(--hard-sm); cursor: grab;
+  transition: transform .12s var(--snap);
+}
+.sndvol::-webkit-slider-thumb:active { transform: scale(.9); cursor: grabbing; }
+.sndvol::-moz-range-thumb {
+  width: 17px; height: 17px; border-radius: 50%;
+  background: var(--card); border: var(--lw) solid var(--line);
+  box-shadow: var(--hard-sm); cursor: grab;
+}
+.sndvol::-moz-range-track { background: transparent; }
+
 /* Thưởng tốc độ ở vòng sự kiện — nhãn dán vàng nhỏ cạnh tên đội / dưới kết quả */
 .fast {
   display: inline-block; font-family: var(--sans); font-size: .74rem; font-weight: 800;

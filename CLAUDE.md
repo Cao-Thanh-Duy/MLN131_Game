@@ -109,7 +109,7 @@ Wifi lớp chết thì rơi về `Segoe UI` — bố cục giữ nguyên, chỉ 
 
 ## Luật chơi (phần logic quan trọng nhất)
 
-3 chỉ số, đều bắt đầu ở **50**, bị chặn trong khoảng **[0, 200]**:
+3 chỉ số, đều bắt đầu ở **50**, bị chặn trong khoảng **[0, 300]**:
 💰 `eco` Kinh tế · ❤️ `hap` Hạnh phúc · 📚 `edu` Giáo dục
 
 **Nhịp 15 vòng — cứ 3 tình huống thì 1 câu lý thuyết:**
@@ -117,15 +117,18 @@ Wifi lớp chết thì rơi về `Segoe UI` — bố cục giữ nguyên, chỉ 
 | Vòng | `type` | Cơ chế |
 |---|---|---|
 | 1–3, 5–7, 9–11 | `situation` | Mỗi phương án có `e: [eco, hap, edu]` cộng/trừ khác nhau. Không phương án nào toàn thắng |
-| 4, 8, 12 | `theory` | Đúng → `+THEORY_BONUS` (12) lên **cả 3** chỉ số, cộng thêm thưởng tốc độ tới `+THEORY_SPEED_BONUS` (6) |
-| 13, 14, 15 | `case` | Case ông Hùng, hệ số ×3 → đúng `+CASE_BONUS` (15) lên cả 3, cộng thêm tới `+CASE_SPEED_BONUS` (8) |
+| 4, 8 | `theory` | 30s. Đúng → `+THEORY_BONUS` (5) lên **cả 3** chỉ số, cộng thêm 1 điểm mỗi giây còn lại → tối đa **+35** |
+| 12–15 | `theory` | Cụm lý thuyết **chặng cuối**, 4 câu liền. Cùng cách tính, nhưng đổi sang tông cam đào |
+
+Vòng tình huống để **35 giây**, vòng lý thuyết **30 giây** (`seconds` trong `game-data.js`).
+Không còn loại `case` — bộ đề chỉ còn `situation` và `theory`.
 
 **Thưởng tốc độ ở vòng sự kiện** — `speedBonusOf()` trong `server.js`:
 
 ```js
 secondsLeft = ceil((deadline − answeredAt) / 1000)      // kẹp vào [0, r.seconds]
-speed       = round(SPEED_MAX × secondsLeft / r.seconds)
-gained      = bonus + speed                              // cộng đều lên CẢ 3 chỉ số
+speed       = secondsLeft × SPEED_PER_SECOND            // 1 điểm mỗi giây còn lại
+gained      = THEORY_BONUS + speed                      // cộng đều lên CẢ 3 chỉ số
 ```
 
 Ba điểm dễ làm sai:
@@ -135,11 +138,14 @@ Ba điểm dễ làm sai:
   giải thích được ngay: "đồng hồ còn 15/20 giây thì ăn 3/4 mức thưởng", và màn hình điện thoại
   in thẳng ra "Bấm khi đồng hồ còn 13/20 giây". Đổi sang mili-giây là số thưởng hết khớp với
   thứ đang hiện trên màn hình.
-- Mẫu số phải là **`r.seconds`**, tức đúng độ dài cửa sổ trả lời. Đừng lấy
-  `deadline − lúc_vòng_bắt_đầu` — số đó bao gồm cả `INTRO_MS` của màn công bố, đội nào cũng
-  gần như ăn thưởng tối đa.
-- Đây là phần cộng **THÊM** lên trên mức cơ bản, không phải chia nhỏ mức cơ bản ra. Đội trả lời
-  đúng mà chậm vẫn nhận đủ 12/15 như trước, không ai bị thiệt đi so với bản cũ.
+- Kẹp trên bằng **`r.seconds`**, tức đúng độ dài cửa sổ trả lời. Thiếu chỗ kẹp này thì đội bấm
+  ngay lúc overlay vừa tắt sẽ ăn thêm cả mấy giây `INTRO_MS` của màn công bố.
+- Đây là phần cộng **THÊM** lên trên `THEORY_BONUS`, không phải chia nhỏ mức cơ bản ra. Đội trả
+  lời đúng mà chậm vẫn được +5, không ai về tay không.
+- **`STAT_MAX` phải nới theo.** Thưởng tối đa 35/vòng × 6 vòng lý thuyết = 210, cộng với 50 điểm
+  khởi đầu và phần tình huống thì trần 200 cũ bị đụng — mà đụng trần là các đội hoà điểm hàng
+  loạt, mất hẳn ý nghĩa xếp hạng. Hiện để **300**, và `test-sim.js` có canh riêng việc này.
+  Đổi `STAT_MAX` thì nhớ sửa luôn thang thanh chỉ số trong `statsHtml()` của `play.js`.
 - **Chế độ thủ công trả về 0.** Lúc đó dấu thời gian đo tốc độ bấm của host chứ không phải tốc
   độ nghĩ của đội — đội nào được host bấm trước sẽ ăn oan. Server đặt luôn `speedMax = 0` trong
   payload để client biết mà ẩn phần "trả lời nhanh" đi.
@@ -185,7 +191,9 @@ Bỏ lượt ở vòng `situation` bị phạt nhẹ `-3 / -5 / -3` để đội
 **Câu sự kiện — màn công bố có giấy vụn confetti**
 
 `introFor(idx)` trong `server.js` quyết định vòng nào được mở màn: **mọi vòng `theory`** và
-**chỉ vòng `case` ĐẦU TIÊN** (vòng 13). Vòng 14–15 không lặp lại cho đỡ lê thê.
+chỉ vòng lý thuyết **MỞ ĐẦU một cụm** — tức vòng lý thuyết mà vòng ngay trước nó không phải
+lý thuyết. Với bộ đề hiện tại là vòng 4, 8 và 12; vòng 13–15 nằm trong cụm cuối nên không lặp
+lại cho đỡ lê thê.
 
 Cơ chế thời gian — chỗ dễ làm hỏng nhất:
 
@@ -223,7 +231,8 @@ Client bật lớp giấy vụn ngay sau khi overlay tắt và **tắt ở `roun
   `stroke` viền mực, không thì màu pastel chìm nghỉm. Bản dark mode cũ làm ngược lại cả ba điểm.
 
 Vòng sự kiện giữ class `.ev-on` suốt vòng để nhận ra cả sau khi overlay tắt, cộng thêm
-`.ev-case` ở vòng case ông Hùng để đổi nền sang tông cam đào (vòng lý thuyết là tím).
+`.ev-case` ở **cụm lý thuyết chặng cuối** để đổi nền sang tông cam đào (câu lý thuyết lẻ là tím).
+Client biết được nhờ cờ `finalBlock` do `publicRound()` gửi kèm, không tự suy ra từ số vòng.
 
 ---
 
@@ -241,7 +250,7 @@ vọng. Âm thanh là việc của cái máy chiếu.
 | `lobbyHome` | `Background_Lobby.mp3` | trang chủ `/` |
 | `lobbyHost` | `Background_Lobby_01.mp3` | `/host` — màn tạo phòng, phòng chờ, và màn kết thúc |
 | `ingame` | `Background_InGame.mp3` | vòng tình huống thường + màn công bố kết quả |
-| `eventTime` | `Event_Time.mp3` | suốt vòng sự kiện (lý thuyết / case) |
+| `eventTime` | `Event_Time.mp3` | suốt vòng lý thuyết |
 | `event` | `Event.mp3` | tiếng báo lúc màn công bố câu sự kiện bật lên |
 | `notify` | `Notification.mp3` | mỗi khi có thêm một đội chốt đáp án |
 
@@ -258,7 +267,13 @@ Ba chỗ dễ vướng:
 `Background_Lobby_01.mp3` gần 6MB nên server đặt `Cache-Control: public, max-age=604800` riêng
 cho `.mp3` — các file khác vẫn `no-cache` để sửa giao diện là thấy ngay.
 
-Nút tắt tiếng nhớ lựa chọn trong `localStorage` khoá `gdMuted`. Đây là ngoại lệ có chủ ý của
+Có thêm **thanh kéo âm lượng** (`Sound.mountVolume(el)` gắn vào một `<input type="range">`).
+Nó là **hệ số chung** nhân với mức riêng của từng bản nhạc trong `TRACKS`, nên kéo nhỏ vẫn giữ
+nguyên tương quan giữa nhạc nền và tiếng báo. Kéo thanh lúc đang tắt tiếng thì tự bật lại.
+⚠️ `setGain()` phải `clearInterval(_fade)` trước khi gán `volume`, không thì cross-fade đang chạy
+sẽ ghi đè lại giá trị vừa kéo.
+
+Nút tắt tiếng nhớ lựa chọn trong `localStorage` khoá `gdMuted`, âm lượng ở khoá `gdVol`. Đây là ngoại lệ có chủ ý của
 bẫy #6 bên dưới: nó là thiết lập của riêng từng máy, không phải state chung của ván chơi.
 
 ---
@@ -381,7 +396,7 @@ node test-sim.js     # cửa sổ 2  → phải ra "🎉 TẤT CẢ TEST ĐỀU 
 ```
 
 `test-sim.js` phủ: tạo phòng, 8 đội vào, chặn mã sai / tên trùng, chơi hết 15 vòng, chống rò rỉ
-đáp án, xếp hạng giảm dần, chỉ số trong [0,200], đúng công thức min×3, đội lệch
+đáp án, xếp hạng giảm dần, chỉ số trong [0,300] và không đụng trần, đúng công thức min×3, đội lệch
 chỉ số thua đội đều tay, tự vào lại giữ nguyên điểm, chế độ thủ công, thêm đội thủ công, kết thúc
 ngay giữa chừng, thưởng tốc độ ở vòng sự kiện (bấm sớm ăn nhiều hơn bấm muộn, sai/bỏ lượt không
 có, thủ công tắt hẳn).
@@ -412,14 +427,14 @@ sửa gì thêm ở `server.js` hay client.
 
 ```js
 {
-  type: 'situation',              // 'situation' | 'theory' | 'case'
+  type: 'situation',              // 'situation' | 'theory'
   tag: 'Chăm sóc người cao tuổi', // nhãn nhỏ trên màn hình
   seconds: 30,
   title: 'Tiêu đề ngắn',
   text: 'Nội dung tình huống…',
   options: [
     { key: 'A', text: '…', e: [5, -12, -5] },   // vòng situation
-    { key: 'B', text: '…', correct: true }       // vòng theory / case
+    { key: 'B', text: '…', correct: true }       // vòng theory
   ],
   best: 'C',        // tuỳ chọn, hiện vương miện 👑 lúc công bố
   lesson: 'Liên hệ giáo trình. Hỗ trợ **đậm**, *nghiêng*, và > trích dẫn.'
@@ -445,5 +460,5 @@ sửa gì thêm ở `server.js` hay client.
 ## Tài liệu liên quan (nằm trong Claude Project "MLN131")
 
 - `claude/ke-hoach-thuyet-trinh-chuong-7.md` — kế hoạch thuyết trình đầy đủ, công thức **4 GIỮ**,
-  bảng soi 4 chức năng vào case ông Hùng. Nội dung game bám sát file này
+  bảng soi 4 chức năng vào tình huống thực tế
 - `claude/game-gia-dinh-hanh-phuc.md` — tóm tắt thiết kế game

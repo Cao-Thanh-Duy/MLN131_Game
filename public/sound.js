@@ -27,16 +27,25 @@ window.Sound = (function () {
   let current = null;         // tên bản nhạc nền đang chạy
   let muted = false;
   let armed = false;          // trình duyệt đã cho phép phát chưa
+  let gain = 1;               // hệ số âm lượng chung do người dẫn kéo, 0…1
   let btns = [];
+  let sliders = [];
 
-  try { muted = localStorage.getItem('gdMuted') === '1'; } catch { /* chế độ riêng tư */ }
+  try {
+    muted = localStorage.getItem('gdMuted') === '1';
+    const g = parseFloat(localStorage.getItem('gdVol'));
+    if (g >= 0 && g <= 1) gain = g;
+  } catch { /* chế độ riêng tư */ }
+
+  /** Âm lượng thật của một bản = mức riêng của nó × hệ số chung. */
+  const volOf = (name) => TRACKS[name].vol * gain;
 
   function audioFor(name) {
     if (el[name]) return el[name];
     const t = TRACKS[name];
     const a = new Audio(t.src);
     a.loop = t.loop;
-    a.volume = t.vol;
+    a.volume = volOf(name);
     a.preload = 'auto';
     el[name] = a;
     return a;
@@ -65,7 +74,7 @@ window.Sound = (function () {
     const a = audioFor(current);
     a.volume = 0;
     tryPlay(a);
-    fade(a, TRACKS[current].vol);
+    fade(a, volOf(current));
   }
 
   /* ---------- giao diện nút bật/tắt ---------- */
@@ -81,6 +90,23 @@ window.Sound = (function () {
       b.classList.toggle('nudge', !muted && !armed);
       b.setAttribute('aria-pressed', String(!muted));
     }
+    for (const s of sliders) {
+      s.value = String(Math.round(gain * 100));
+      s.disabled = muted;
+      // Tô phần đã kéo bằng gradient theo đúng giá trị hiện tại
+      s.style.setProperty('--fill', Math.round(gain * 100) + '%');
+    }
+  }
+
+  /** Kéo thanh âm lượng: áp ngay vào bản đang phát, không đợi đổi bài. */
+  function setGain(v) {
+    gain = Math.max(0, Math.min(1, v));
+    try { localStorage.setItem('gdVol', String(gain)); } catch { /* bỏ qua */ }
+    if (current && el[current]) {
+      clearInterval(el[current]._fade);      // huỷ fade đang chạy, không nó ghi đè lại
+      el[current].volume = volOf(current);
+    }
+    paint();
   }
 
   /* Trình duyệt chỉ cho phát nhạc sau khi người dùng chạm vào trang.
@@ -114,7 +140,7 @@ window.Sound = (function () {
       const t = TRACKS[name];
       if (!t) return;
       const a = new Audio(t.src);
-      a.volume = t.vol;
+      a.volume = t.vol * gain;
       a.play().catch(() => { /* chưa được phép thì thôi, không làm gì cả */ });
     },
 
@@ -131,12 +157,38 @@ window.Sound = (function () {
       return muted;
     },
 
+    /** Ảnh chụp trạng thái, chỉ để soi lỗi — các Audio tạo bằng `new Audio()`
+     *  không nằm trong DOM nên không truy vấn từ ngoài được. */
+    state() {
+      return {
+        muted, armed, gain, current,
+        volume: current && el[current] ? el[current].volume : null
+      };
+    },
+
     /** Gắn nút bật/tắt tiếng vào một phần tử có sẵn trong trang. */
     mount(node) {
       if (!node) return;
       node.classList.add('sndbtn');
       node.onclick = () => window.Sound.toggle();
       btns.push(node);
+      paint();
+    },
+
+    /** Gắn thanh kéo âm lượng — truyền vào một <input type="range">. */
+    mountVolume(node) {
+      if (!node) return;
+      node.classList.add('sndvol');
+      node.type = 'range';
+      node.min = '0'; node.max = '100'; node.step = '1';
+      node.setAttribute('aria-label', 'Âm lượng');
+      // 'input' để nghe thay đổi ngay lúc đang kéo, không đợi thả tay
+      node.addEventListener('input', () => {
+        if (muted) window.Sound.toggle();     // kéo thanh thì coi như muốn bật tiếng lại
+        arm();
+        setGain(Number(node.value) / 100);
+      });
+      sliders.push(node);
       paint();
     }
   };

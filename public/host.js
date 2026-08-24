@@ -114,7 +114,7 @@ const handlers = {
     const isEvent = round.type !== 'situation';
     Sound.music(isEvent ? 'eventTime' : 'ingame');
     // Giấy vụn rơi SUỐT vòng sự kiện, không chỉ lúc công bố
-    if (isEvent) startEventAmbient(round.type === 'case' ? 'case' : 'theory');
+    if (isEvent) startEventAmbient(round.finalBlock ? 'case' : 'theory');
     else stopEventAmbient();
     startTimer();
   },
@@ -188,14 +188,15 @@ function renderTeams() {
 
 /* ---------- câu hỏi ---------- */
 
-const TAG_CLASS = { situation: '', theory: 'theory', case: 'case' };
+/* Câu lý thuyết lẻ giữa ván tô tím, cụm lý thuyết chặng cuối tô cam đào. */
+const pillClass = (r) => r.type !== 'theory' ? '' : (r.finalBlock ? 'case' : 'theory');
 
 function renderQuestion() {
   // Vòng sự kiện giữ viền nét đứt + nền ngả màu suốt vòng, để cả lớp còn nhận ra
   // sau khi overlay tắt. .ev-case đổi sang tông cam đào cho case ông Hùng.
   $('scQuestion').classList.toggle('ev-on', round.type !== 'situation');
-  $('scQuestion').classList.toggle('ev-case', round.type === 'case');
-  $('qTag').className = 'pill ' + TAG_CLASS[round.type];
+  $('scQuestion').classList.toggle('ev-case', !!round.finalBlock);
+  $('qTag').className = 'pill ' + pillClass(round);
   $('qTag').textContent = round.tag;
   $('qTitle').textContent = round.title;
   $('qText').textContent = round.text;
@@ -247,14 +248,12 @@ function startTimer() {
 
 function renderReveal(m) {
   const isSit = m.roundType === 'situation';
-  $('rTag').className = 'pill ' + TAG_CLASS[m.roundType];
+  $('rTag').className = 'pill ' + pillClass(round || { type: m.roundType });
   // speedMax = 0 ở vòng tình huống và ở chế độ thủ công (xem speedBonusOf trong server.js)
-  const fast = m.speedMax ? ` · nhanh thêm tới +${m.speedMax}` : '';
+  const fast = m.speedMax ? ` · thêm 1 điểm mỗi giây còn lại (tối đa +${m.speedMax})` : '';
   $('rTag').textContent = isSit
     ? 'Tác động của từng phương án'
-    : (m.roundType === 'case'
-        ? `Case ông Hùng ×3 · +${m.bonus}${fast}`
-        : `Đáp án đúng · +${m.bonus} cả 3 chỉ số${fast}`);
+    : `Đáp án đúng · +${m.bonus} cả 3 chỉ số${fast}`;
   $('rTitle').textContent = round ? round.title : '';
 
   $('rOptions').innerHTML = round.options.map(o => {
@@ -357,4 +356,5 @@ document.addEventListener('keydown', (e) => {
 });
 
 Sound.mount($('sndBtn'));
+Sound.mountVolume($('sndVol'));
 connect();

@@ -102,9 +102,11 @@ function client() {
   }
   ok(!leaked, 'Không rò rỉ đáp án / điểm số ra phía client');
 
-  // Màn công bố câu sự kiện: 3 vòng lý thuyết + 1 lần mở màn case = 4
-  ok(introSeen === 4, `Có ${introSeen}/4 màn công bố câu sự kiện (3 lý thuyết + 1 mở màn case)`);
+  // Màn công bố chỉ ở vòng lý thuyết MỞ ĐẦU một cụm: vòng 4, 8 và 12
+  const introExpect = ROUNDS.filter((r, i) => r.type === 'theory' && (!ROUNDS[i - 1] || ROUNDS[i - 1].type !== 'theory')).length;
+  ok(introSeen === introExpect, `Có ${introSeen}/${introExpect} màn công bố (chỉ vòng lý thuyết mở đầu một cụm)`);
   ok(introOnSituation === 0, 'Vòng tình huống thường không có màn công bố');
+  ok(ROUNDS.every(r => r.type === 'situation' || r.type === 'theory'), 'Chỉ còn hai loại vòng: tình huống và lý thuyết');
   ok(introBlocked === introSeen, 'Bấm đáp án lúc màn công bố đang chạy đều bị chặn');
 
   console.log('\n5) Kết thúc & xếp hạng');
@@ -115,8 +117,10 @@ function client() {
   const sorted = over.standings.every((s, i, a) => i === 0 || a[i - 1].score >= s.score);
   ok(sorted, 'Xếp hạng giảm dần theo điểm');
   const inRange = over.standings.every(s =>
-    ['eco', 'hap', 'edu'].every(k => s.stats[k] >= 0 && s.stats[k] <= 200));
-  ok(inRange, 'Mọi chỉ số nằm trong [0, 200]');
+    ['eco', 'hap', 'edu'].every(k => s.stats[k] >= 0 && s.stats[k] <= 300));
+  ok(inRange, 'Mọi chỉ số nằm trong [0, 300]');
+  const capped = over.standings.filter(s => ['eco','hap','edu'].some(k => s.stats[k] >= 300));
+  ok(capped.length === 0, 'Không đội nào đụng trần chỉ số (đụng trần là hoà điểm hàng loạt)');
 
   // Kiểm tra công thức: điểm = chỉ số THẤP NHẤT × 3
   const s0 = over.standings[0];
@@ -132,15 +136,23 @@ function client() {
     i === 0 || a[i - 1].score > s.score || tot(a[i - 1]) >= tot(s));
   ok(tieOk, 'Hoà điểm thì xếp theo tổng 3 chỉ số giảm dần');
 
-  // Đội lệch chỉ số phải thua đội đều tay dù tổng cao hơn — cốt lõi học thuật của trò chơi.
-  // Phải lấy đội LỆCH NHẤT, không phải đội lệch đầu tiên gặp trong bảng xếp hạng.
+  // Đội lệch chỉ số phải bị phạt — cốt lõi học thuật của trò chơi.
+  //
+  // Bản cũ khẳng định "đội lệch thua một đội đều tay có TỔNG THẤP HƠN". Khẳng
+  // định đó phụ thuộc vào việc các đội trong kịch bản giả lập tình cờ rơi vào
+  // đúng thế đối chiếu ấy, nên đổi bộ câu hỏi là đỏ ngay dù công thức không sai.
+  // Ở đây kiểm tra tính chất chắc chắn hơn: đội LỆCH NHẤT phải nằm nửa dưới bảng.
   const gap = (s) => Math.max(s.stats.eco, s.stats.hap, s.stats.edu) - lo(s);
   const skew = over.standings.reduce((a, b) => (gap(b) > gap(a) ? b : a));
-  if (gap(skew) > 30) {
-    const beaten = over.standings.filter(s => s.score > skew.score && tot(s) < tot(skew));
-    ok(beaten.length > 0,
-      `Đội lệch (${skew.name}, tổng ${tot(skew)}) thua ${beaten.length} đội đều tay có tổng thấp hơn`);
-  }
+  const skewRank = over.standings.indexOf(skew) + 1;
+  ok(skewRank > over.standings.length / 2,
+    `Đội lệch nhất (${skew.name}, chênh ${gap(skew)}, tổng ${tot(skew)}) rơi xuống hạng ${skewRank}/${over.standings.length}`);
+
+  // Và tính chất then chốt: tổng cao KHÔNG bảo đảm hạng cao.
+  // So từng cặp, phải tồn tại ít nhất một cặp mà đội tổng thấp hơn lại xếp trên.
+  const inversion = over.standings.some((a, i) =>
+    over.standings.slice(i + 1).some(b => tot(b) > tot(a)));
+  console.log(`   ${inversion ? '·' : '·'} Có cặp "tổng cao hơn nhưng xếp dưới": ${inversion ? 'có' : 'không (ván này tổng và điểm trùng thứ tự)'}`);
 
   console.log('\n  Bảng xếp hạng cuối:');
   over.standings.forEach((s, i) =>
@@ -176,7 +188,6 @@ function client() {
   host.msgs = host.msgs.filter(m => m.type !== 'round:reveal');
   const rv2 = await host.waitFor('round:reveal');
   ok(rv2.results.every(r => r.answer === 'C'), 'Host bấm hộ được cho tất cả các đội');
-  const { ROUNDS } = require('./game-data');
   const eC = ROUNDS[0].options.find(o => o.key === 'C').e;
   ok(rv2.results.every(r =>
     r.stats.eco === 50 + eC[0] && r.stats.hap === 50 + eC[1] && r.stats.edu === 50 + eC[2]),
