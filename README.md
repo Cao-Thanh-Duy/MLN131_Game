@@ -154,12 +154,20 @@ giữ viền nét đứt và ngả màu — tím cho câu lý thuyết, cam đà
 nhận ra đây là câu ăn điểm lớn.
 
 **Ở vòng sự kiện, trả lời càng nhanh cộng càng nhiều.** Ngoài mức cơ bản, đội trả lời đúng còn
-được thưởng thêm theo phần thời gian còn lại, giảm dần về 0 khi hết giờ:
+được thưởng thêm **tính theo số giây còn lại trên đồng hồ**, giảm dần về 0 khi hết giờ:
+
+```
+Thưởng tốc độ = mức tối đa × (giây còn lại ÷ tổng số giây)
+```
 
 | | Cơ bản | Thưởng tốc độ | Tối đa |
 |---|---|---|---|
-| Câu lý thuyết | +12 | tới +6 | **+18** |
-| Case ông Hùng | +15 | tới +8 | **+23** |
+| Câu lý thuyết (20 giây) | +12 | tới +6 | **+18** |
+| Case ông Hùng (40 giây) | +15 | tới +8 | **+23** |
+
+Ví dụ ở câu lý thuyết: bấm ngay khi đồng hồ còn 20/20 giây được **+6**; còn 13/20 giây được
+**+4**; còn 3/20 giây thì gần như không còn gì. Màn hình điện thoại in rõ "Bấm khi đồng hồ còn
+13/20 giây" để đội tự đối chiếu được.
 
 Thưởng này cộng **đều cả ba chỉ số** nên không phá bài học cân bằng — nó thưởng kiến thức và
 phản xạ, còn thứ quyết định thứ hạng vẫn là chỉ số yếu nhất. Đội trả lời đúng mà chậm vẫn nhận

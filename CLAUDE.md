@@ -120,13 +120,19 @@ Wifi lớp chết thì rơi về `Segoe UI` — bố cục giữ nguyên, chỉ 
 **Thưởng tốc độ ở vòng sự kiện** — `speedBonusOf()` trong `server.js`:
 
 ```js
-speed = round(SPEED_MAX × phần_thời_gian_còn_lại)      // giảm tuyến tính về 0 khi hết giờ
-gained = bonus + speed                                  // cộng đều lên CẢ 3 chỉ số
+secondsLeft = ceil((deadline − answeredAt) / 1000)      // kẹp vào [0, r.seconds]
+speed       = round(SPEED_MAX × secondsLeft / r.seconds)
+gained      = bonus + speed                              // cộng đều lên CẢ 3 chỉ số
 ```
 
 Ba điểm dễ làm sai:
 
-- Mẫu số phải là **`r.seconds * 1000`**, tức đúng độ dài cửa sổ trả lời. Đừng lấy
+- **Tính theo GIÂY, và làm tròn LÊN** — để `secondsLeft` khớp đúng con số đội nhìn thấy trên
+  đồng hồ đếm ngược lúc bấm (`host.js` và `play.js` đều hiện `Math.ceil`). Nhờ vậy người dẫn
+  giải thích được ngay: "đồng hồ còn 15/20 giây thì ăn 3/4 mức thưởng", và màn hình điện thoại
+  in thẳng ra "Bấm khi đồng hồ còn 13/20 giây". Đổi sang mili-giây là số thưởng hết khớp với
+  thứ đang hiện trên màn hình.
+- Mẫu số phải là **`r.seconds`**, tức đúng độ dài cửa sổ trả lời. Đừng lấy
   `deadline − lúc_vòng_bắt_đầu` — số đó bao gồm cả `INTRO_MS` của màn công bố, đội nào cũng
   gần như ăn thưởng tối đa.
 - Đây là phần cộng **THÊM** lên trên mức cơ bản, không phải chia nhỏ mức cơ bản ra. Đội trả lời
@@ -139,7 +145,8 @@ Vì thưởng tốc độ cộng **đều cả ba chỉ số**, nó không đụ
 kiến thức và phản xạ, còn thứ quyết định thứ hạng vẫn là chỉ số yếu nhất.
 
 `round:reveal` mang thêm `speedMax` (mức tối đa của vòng) và mỗi phần tử `results` có `speed`
-(đội đó ăn được bao nhiêu) cùng `gained` (tổng cộng vào mỗi chỉ số).
+(đội đó ăn được bao nhiêu), `secondsLeft` (đồng hồ còn mấy giây lúc bấm) cùng `gained`
+(tổng cộng vào mỗi chỉ số).
 
 **Công thức tính điểm — ĐỪNG ĐỔI THÀNH TỔNG, cũng đừng đổi thành trung bình:**
 

@@ -251,10 +251,18 @@ function client() {
   const wrong = rvS.results.find(r => r.id === teams[3].teamId);
   const skip = rvS.results.find(r => r.id === teams[4].teamId);
 
+  const secs = ROUNDS[rsT.round.index].seconds;
+  const byClock = (r) => Math.round(rvS.speedMax * r.secondsLeft / secs);
+
   ok(rvS.speedMax > 0, `Vòng lý thuyết có thưởng tốc độ, tối đa +${rvS.speedMax}`);
   ok(fast.speed > slow.speed,
     `Bấm sớm được thưởng nhiều hơn bấm muộn (+${fast.speed} so với +${slow.speed})`);
   ok(fast.speed <= rvS.speedMax && slow.speed >= 0, 'Thưởng tốc độ không vượt mức tối đa');
+  // Tính theo GIÂY CÒN LẠI trên đồng hồ, không phải theo mili-giây
+  ok(fast.speed === byClock(fast) && slow.speed === byClock(slow),
+    `Thưởng khớp công thức theo giây: còn ${fast.secondsLeft}/${secs}s → +${fast.speed}, còn ${slow.secondsLeft}/${secs}s → +${slow.speed}`);
+  ok(fast.secondsLeft > slow.secondsLeft && fast.secondsLeft <= secs,
+    'Số giây còn lại nằm trong khoảng hợp lệ và đội bấm sớm còn nhiều giây hơn');
   ok(fast.gained === rvS.bonus + fast.speed,
     `Tổng cộng = cơ bản + tốc độ (${rvS.bonus} + ${fast.speed} = ${fast.gained})`);
   ok(fast.delta.eco === fast.gained && fast.delta.hap === fast.gained && fast.delta.edu === fast.gained,

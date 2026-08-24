@@ -227,7 +227,10 @@ function renderResult(m) {
     if (!r.correct) {
       $('resSub').textContent = 'Ghi lại để nhớ nhé.';
     } else if (r.speed) {
-      $('resSub').innerHTML = `Cơ bản +${m.bonus} <b class="fast">⚡ nhanh +${r.speed}</b>`;
+      // Nói rõ đồng hồ còn bao nhiêu giây lúc bấm, để đội thấy được cách tính
+      $('resSub').innerHTML =
+        `Cơ bản +${m.bonus} <b class="fast">⚡ nhanh +${r.speed}</b>` +
+        (round ? `<br><small style="opacity:.75">Bấm khi đồng hồ còn ${r.secondsLeft}/${round.seconds} giây</small>` : '');
     } else if (m.speedMax) {
       $('resSub').textContent = 'Đúng rồi, nhưng bấm sát giờ nên không được thưởng tốc độ.';
     } else {

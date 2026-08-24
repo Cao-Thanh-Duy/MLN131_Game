@@ -248,22 +248,29 @@ function maybeAutoReveal(room) {
 const SPEED_BONUS = { theory: THEORY_SPEED_BONUS, case: CASE_SPEED_BONUS };
 
 /**
- * Thưởng tốc độ ở vòng sự kiện: phần thời gian CÒN LẠI × mức thưởng tối đa,
- * giảm tuyến tính về 0 khi hết giờ. Chỉ áp cho câu trả lời đúng.
+ * Thưởng tốc độ ở vòng sự kiện, TÍNH THEO GIÂY CÒN LẠI TRÊN ĐỒNG HỒ:
+ *
+ *     speed = round(mức_tối_đa × giây_còn_lại / tổng_số_giây)
+ *
+ * Làm tròn LÊN số giây còn lại cho khớp đúng con số các đội đang nhìn thấy trên
+ * đồng hồ đếm ngược lúc bấm (host.js và play.js đều dùng `Math.ceil`). Nhờ vậy
+ * người dẫn giải thích được ngay: "đồng hồ còn 15/20 giây thì ăn 3/4 mức thưởng".
+ * Đừng đổi sang mili-giây — số thưởng sẽ không còn khớp với thứ trên màn hình.
  *
  * Cửa sổ trả lời bắt đầu ở `introUntil` chứ không phải lúc vòng bắt đầu, vì
- * `deadline` đã cộng sẵn INTRO_MS của màn công bố. Lấy `r.seconds * 1000` làm
- * mẫu số là đúng bằng độ dài cửa sổ đó — đừng thay bằng `deadline - roundStart`,
- * sẽ tính cả mấy giây overlay và đội nào cũng gần như được thưởng tối đa.
+ * `deadline` đã cộng sẵn INTRO_MS của màn công bố. Lấy `r.seconds` làm mẫu số là
+ * đúng bằng độ dài cửa sổ đó — đừng thay bằng `deadline - roundStart`, sẽ tính
+ * cả mấy giây overlay và đội nào cũng gần như được thưởng tối đa.
  *
  * Chế độ thủ công trả về 0: lúc đó dấu thời gian là tốc độ BẤM CỦA HOST chứ
  * không phải tốc độ nghĩ của đội, đội nào được bấm trước sẽ ăn oan.
  */
 function speedBonusOf(room, r, team) {
   const max = SPEED_BONUS[r.type] || 0;
-  if (!max || room.manualMode || !team.answeredAt) return 0;
-  const left = (room.deadline - team.answeredAt) / (r.seconds * 1000);
-  return Math.round(max * Math.max(0, Math.min(1, left)));
+  if (!max || room.manualMode || !team.answeredAt) return { speed: 0, secondsLeft: 0 };
+  const raw = Math.ceil((room.deadline - team.answeredAt) / 1000);
+  const secondsLeft = Math.min(r.seconds, Math.max(0, raw));
+  return { speed: Math.round(max * secondsLeft / r.seconds), secondsLeft };
 }
 
 function revealRound(room) {
@@ -283,8 +290,9 @@ function revealRound(room) {
   for (const t of room.teams.values()) {
     let delta = { eco: 0, hap: 0, edu: 0 };
     let correct = null;
-    let speed = 0;     // phần thưởng tốc độ đội này ăn được ở vòng này
-    let gained = 0;    // tổng cộng vào mỗi chỉ số = bonus + speed
+    let speed = 0;         // phần thưởng tốc độ đội này ăn được ở vòng này
+    let secondsLeft = 0;   // đồng hồ còn bao nhiêu giây lúc đội bấm
+    let gained = 0;        // tổng cộng vào mỗi chỉ số = bonus + speed
 
     if (t.answer !== null) {
       const opt = r.options.find(o => o.key === t.answer);
@@ -293,7 +301,7 @@ function revealRound(room) {
       } else {
         correct = !!(opt && opt.correct);
         if (correct) {
-          speed = speedBonusOf(room, r, t);
+          ({ speed, secondsLeft } = speedBonusOf(room, r, t));
           gained = bonus + speed;
           delta = { eco: gained, hap: gained, edu: gained };
           t.correctCount++;
@@ -312,7 +320,7 @@ function revealRound(room) {
 
     results.push({
       id: t.id, name: t.name, avatar: t.avatar,
-      answer: t.answer, correct, delta, speed, gained,
+      answer: t.answer, correct, delta, speed, secondsLeft, gained,
       stats: t.stats, ...scoreOf(t.stats)
     });
   }
