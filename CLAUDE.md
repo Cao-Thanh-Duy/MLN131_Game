@@ -14,7 +14,8 @@ môn **MLN131 — Chương 7: Vấn đề gia đình trong thời kỳ quá đ�
 - Chơi 15 vòng, khoảng 12–15 phút
 - Nguồn nội dung: Giáo trình Chủ nghĩa xã hội khoa học (2021), tr.239–268
 
-**Trạng thái: ĐÃ XONG VÀ CHẠY ĐƯỢC.** 52/52 test đạt. Chưa deploy lên Render.
+**Trạng thái: ĐÃ XONG, ĐÃ DEPLOY.** 65/65 test đạt.
+Đang chạy ở https://gia-dinh-hanh-phuc.onrender.com
 
 ---
 
@@ -53,6 +54,8 @@ môn **MLN131 — Chương 7: Vấn đề gia đình trong thời kỳ quá đ�
    ├─ play.html      Màn hình điện thoại
    ├─ play.js        Logic người chơi
    ├─ eventfx.js     Màn công bố câu sự kiện: overlay + giấy vụn canvas (dùng chung)
+   ├─ sound.js       Nhạc nền + tiếng báo — CHỈ nạp ở index.html và host.html
+   ├─ sound/         6 file mp3 (~9MB, có commit vào git vì Render deploy từ git)
    └─ style.css      CSS dùng chung (biến màu/mực, nút sticker, 4 phương án, chỉ số)
 ```
 
@@ -224,6 +227,42 @@ Vòng sự kiện giữ class `.ev-on` suốt vòng để nhận ra cả sau khi
 
 ---
 
+## Âm thanh
+
+`public/sound.js` — API gọn: `Sound.music(tên)` đổi nhạc nền (tự cross-fade 600ms),
+`Sound.sfx(tên)` phát tiếng báo, `Sound.mount(el)` gắn nút bật/tắt.
+
+⚠️ **Chỉ nạp ở `index.html` và `host.html`. TUYỆT ĐỐI không nạp ở `play.html`** — 8 điện thoại
+cùng phát nhạc trong lớp là thảm hoạ, và mỗi máy lệch nhau vài trăm mili-giây nên nghe như tiếng
+vọng. Âm thanh là việc của cái máy chiếu.
+
+| Bản | File | Phát ở đâu |
+|---|---|---|
+| `lobbyHome` | `Background_Lobby.mp3` | trang chủ `/` |
+| `lobbyHost` | `Background_Lobby_01.mp3` | `/host` — màn tạo phòng, phòng chờ, và màn kết thúc |
+| `ingame` | `Background_InGame.mp3` | vòng tình huống thường + màn công bố kết quả |
+| `eventTime` | `Event_Time.mp3` | suốt vòng sự kiện (lý thuyết / case) |
+| `event` | `Event.mp3` | tiếng báo lúc màn công bố câu sự kiện bật lên |
+| `notify` | `Notification.mp3` | mỗi khi có thêm một đội chốt đáp án |
+
+Ba chỗ dễ vướng:
+
+- **Trình duyệt chặn autoplay** cho tới khi người dùng chạm vào trang. `sound.js` bắt cú
+  `pointerdown`/`keydown` đầu tiên ở bất kỳ đâu để nhạc tự lên, và nút tiếng nhấp nháy
+  (`.sndbtn.nudge`) chừng nào chưa được phép — người dẫn không phải nhớ bấm nút nào.
+- **Tiếng báo đội chốt đáp án so theo số đếm**, không phát theo từng `host:state`: biến
+  `lastAnswered` trong `host.js`. Server gửi state cả khi có đội vào/ra nên phát bừa là kêu loạn.
+- **Màn công bố câu sự kiện tắt nhạc nền trước** (`Sound.music(null)`) rồi mới `sfx('event')`,
+  để tiếng thông báo nghe rõ. Hết overlay mới bật `eventTime`.
+
+`Background_Lobby_01.mp3` gần 6MB nên server đặt `Cache-Control: public, max-age=604800` riêng
+cho `.mp3` — các file khác vẫn `no-cache` để sửa giao diện là thấy ngay.
+
+Nút tắt tiếng nhớ lựa chọn trong `localStorage` khoá `gdMuted`. Đây là ngoại lệ có chủ ý của
+bẫy #6 bên dưới: nó là thiết lập của riêng từng máy, không phải state chung của ván chơi.
+
+---
+
 ## Giao thức WebSocket
 
 Endpoint `/ws`. Mọi message là JSON có trường `type`.
@@ -297,8 +336,40 @@ Quicksand ✅ · Be Vietnam Pro ✅** — nhưng **Caveat ❌ và Fredoka ❌ KH
 Font hệ thống an toàn: Cambria, Constantia, Palatino Linotype, Times New Roman, Segoe UI.
 Thêm font mới thì vẫn phải soi lại bộ chữ `ữ ự ế ộ ượ ỗ ỹ` bằng ảnh chụp.
 
-**6. Không dùng `localStorage` cho state chung.** Chỉ dùng cho token đội (tự vào lại) và
-`sessionStorage` cho phiên host. Toàn bộ state game nằm ở server.
+**6. Không dùng `localStorage` cho state chung.** Chỉ dùng cho token đội (tự vào lại),
+`sessionStorage` cho phiên host, và `gdMuted` cho nút tắt tiếng. Toàn bộ state game nằm ở server.
+
+**7. `animation: ... both` GIẾT CHẾT `:hover` và `:active`.**
+Đây là bug đã có thật và im lặng suốt một thời gian: toàn bộ vật lý sticker trên thẻ phương án
+đã chết mà nhìn ảnh tĩnh không phát hiện ra.
+
+Animation có `fill-mode: both`/`forwards` giữ luôn giá trị khung hình cuối **sau khi chạy xong**,
+ở tầng cascade cao hơn mọi khai báo thường. Nên `.opt { animation: pop .5s both }` cộng với
+`.opt:hover { transform: ... }` thì cái `transform: none` của khung cuối sẽ đè, hover và bấm
+không nhúc nhích gì cả.
+
+```css
+.stagger > * { animation: pop .5s var(--spring) backwards; }   /* ĐÚNG */
+.stagger > * { animation: pop .5s var(--spring) both; }        /* SAI — chết hover */
+```
+
+Quy tắc: animation vào màn mà khung cuối **trùng trạng thái nghỉ** (`transform: none`) thì dùng
+`backwards` — vẫn giữ được trạng thái đầu trước khi chạy, mà chạy xong thì trả quyền cho CSS
+thường. Chỉ dùng `both` khi khung cuối **khác** trạng thái nghỉ và phần tử đó **không có** hover
+(ví dụ `.mark` giữ độ nghiêng `rotate(-3deg)`, `.evfx-in`, `.fast`).
+
+Kiểm tra bằng trình duyệt thật, đừng tin ảnh tĩnh:
+
+```js
+const t0 = await el.evaluate(e => getComputedStyle(e).transform);
+await el.hover({ force: true });
+const t1 = await el.evaluate(e => getComputedStyle(e).transform);
+// t0 === t1  ->  hover đang bị đè
+```
+
+`force: true` là bắt buộc nếu phần tử có animation lặp vô hạn — Playwright chờ "element stable"
+sẽ treo. Thẻ nào vừa trôi lặp vừa bấm được thì thêm `animation-play-state: paused` lúc hover,
+vừa dễ bấm vừa hết treo test.
 
 ---
 
@@ -362,7 +433,7 @@ sửa gì thêm ở `server.js` hay client.
 | Việc | Ghi chú |
 |---|---|
 | **Deploy lên Render** | Chưa làm. Các bước ở mục 2 của `README.md` |
-| Âm thanh | Chưa có. Tiếng đếm ngược + tiếng công bố kết quả sẽ tăng không khí lớp |
+| Tiếng đếm ngược 5 giây cuối | Đã có nhạc nền và tiếng báo (xem mục Âm thanh), còn thiếu tiếng tích tắc lúc sắp hết giờ |
 | Xuất kết quả | Nút tải bảng xếp hạng ra CSV/ảnh để nộp thầy làm minh chứng |
 | Biểu đồ tiến triển | Đồ thị 3 chỉ số qua 15 vòng ở màn hình kết thúc |
 | Đồng hồ đếm ngược trên điện thoại | Hiện chỉ có số giây ở thanh trên, chưa có vòng tròn như host |

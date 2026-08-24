@@ -12,6 +12,7 @@ let deadline = 0;
 let tick = null;
 let manual = false;
 let reconnectDelay = 800;
+let lastAnswered = 0;    // số đội đã chốt ở lần host:state trước, để biết lúc nào cần kêu tiếng báo
 
 /* ---------- tiện ích ---------- */
 
@@ -33,8 +34,13 @@ const sign = (n) => (n > 0 ? '+' + n : String(n));
 const efxHtml = (e) =>
   `<span class="efx">💰 ${sign(e[0])}</span><span class="efx">❤️ ${sign(e[1])}</span><span class="efx">📚 ${sign(e[2])}</span>`;
 
+/* Nhạc nền theo màn. `scQuestion` không nằm ở đây vì vòng sự kiện dùng
+   bản nhạc khác — chỗ đó do `round:start` tự chọn. */
+const MUSIC_FOR = { scSetup: 'lobbyHost', scLobby: 'lobbyHost', scReveal: 'ingame', scOver: 'lobbyHost' };
+
 function show(id) {
   ['scSetup', 'scLobby', 'scQuestion', 'scReveal', 'scOver'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  if (MUSIC_FOR[id]) Sound.music(MUSIC_FOR[id]);
 }
 
 function setConn(status, text) {
@@ -100,9 +106,15 @@ const handlers = {
     show('scQuestion');
     // Đồng hồ chỉ chạy sau khi màn công bố tắt. Server đã cộng intro.ms vào
     // hạn chót nên các đội không bị mất giây trả lời nào.
-    if (m.intro) await playEventIntro(m.intro);
+    if (m.intro) {
+      Sound.music(null);        // im nhạc nền để tiếng thông báo nghe rõ hẳn
+      Sound.sfx('event');
+      await playEventIntro(m.intro);
+    }
+    const isEvent = round.type !== 'situation';
+    Sound.music(isEvent ? 'eventTime' : 'ingame');
     // Giấy vụn rơi SUỐT vòng sự kiện, không chỉ lúc công bố
-    if (round.type !== 'situation') startEventAmbient(round.type === 'case' ? 'case' : 'theory');
+    if (isEvent) startEventAmbient(round.type === 'case' ? 'case' : 'theory');
     else stopEventAmbient();
     startTimer();
   },
@@ -139,8 +151,14 @@ function applyState(s) {
   renderTeams();
   if (s.phase === 'question') {
     const done = s.teams.filter(t => t.answered).length;
+    // Kêu một tiếng mỗi khi có thêm đội chốt đáp án. So với lần trước chứ không
+    // phát theo từng host:state, vì server gửi state cả khi có đội vào/ra.
+    if (done > lastAnswered) Sound.sfx('notify');
+    lastAnswered = done;
     $('qCount').textContent = `${done}/${s.teams.length}`;
     if (manual) renderManual();
+  } else {
+    lastAnswered = 0;
   }
 }
 
@@ -338,4 +356,5 @@ document.addEventListener('keydown', (e) => {
   else if (!$('scReveal').classList.contains('hidden')) sendMsg('host:next');
 });
 
+Sound.mount($('sndBtn'));
 connect();

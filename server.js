@@ -397,7 +397,8 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg'
 };
 
 const ROUTES = { '/': 'index.html', '/host': 'host.html', '/play': 'play.html' };
@@ -423,9 +424,13 @@ const server = http.createServer((req, res) => {
         .end('<h1 style="font-family:sans-serif">404 — Không tìm thấy trang</h1><p><a href="/">Về trang chủ</a></p>');
       return;
     }
+    // Nhạc nền nặng (Background_Lobby_01 gần 6MB) nên phải cho cache lâu, không
+    // thì mỗi lần F5 màn host lại tải lại từ đầu — trên Render gói Free rất chậm.
+    // Các file còn lại vẫn no-cache để sửa giao diện là thấy ngay.
+    const isAudio = path.extname(filePath) === '.mp3';
     res.writeHead(200, {
       'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream',
-      'Cache-Control': 'no-cache'
+      'Cache-Control': isAudio ? 'public, max-age=604800' : 'no-cache'
     }).end(data);
   });
 });

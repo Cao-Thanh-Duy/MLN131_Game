@@ -271,6 +271,29 @@ h1, h2, h3 {
 }
 .tagmark.gold { background: var(--lemon); box-shadow: var(--hard-sm); }
 
+/* ---------- nút bật/tắt tiếng (sound.js) ---------- */
+.sndbtn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 15px; border-radius: 999px; cursor: pointer;
+  font-family: var(--hand); font-size: .98rem; font-weight: 400;
+  background: var(--card); color: var(--ink);
+  border: var(--lw) solid var(--line); box-shadow: var(--hard-sm);
+  transition: transform .13s var(--snap), box-shadow .13s var(--snap), background .2s;
+}
+.sndbtn svg { width: 17px; height: 17px; flex: 0 0 auto; }
+.sndbtn:hover  { transform: translate(-2px, -2px); box-shadow: var(--hard); }
+.sndbtn:active { transform: translate(2px, 2px);  box-shadow: 0 0 0 var(--line); }
+.sndbtn.off { background: var(--paper-2); color: var(--ink-3); }
+.sndbtn.off svg { opacity: .55; }
+/* Trình duyệt chặn nhạc tới khi có cú chạm đầu tiên — nhấp nháy cho người dẫn để ý */
+.sndbtn.nudge { background: var(--lemon); animation: sndNudge 1.6s var(--ease) infinite; }
+@keyframes sndNudge {
+  0%, 100% { transform: rotate(0deg) }
+  8%       { transform: rotate(-5deg) scale(1.04) }
+  16%      { transform: rotate(4deg) }
+  24%      { transform: rotate(0deg) }
+}
+
 /* Thưởng tốc độ ở vòng sự kiện — nhãn dán vàng nhỏ cạnh tên đội / dưới kết quả */
 .fast {
   display: inline-block; font-family: var(--sans); font-size: .74rem; font-weight: 800;
@@ -415,11 +438,11 @@ table.rank tr.top td { background: color-mix(in srgb, var(--lemon) 32%, var(--ca
   from { opacity: 0; transform: scale(.86) translateY(10px) rotate(-3deg) }
   to   { opacity: 1; transform: none }
 }
-.pop { animation: pop .48s var(--spring) both; }
+.pop { animation: pop .48s var(--spring) backwards; }
 @keyframes floatUp { from { opacity: 0; transform: translateY(16px) rotate(-1deg) } to { opacity: 1; transform: none } }
-.floatUp { animation: floatUp .5s var(--spring) both; }
+.floatUp { animation: floatUp .5s var(--spring) backwards; }
 
-.stagger > * { animation: pop .5s var(--spring) both; }
+.stagger > * { animation: pop .5s var(--spring) backwards; }
 .stagger > *:nth-child(1) { animation-delay: .04s }
 .stagger > *:nth-child(2) { animation-delay: .10s }
 .stagger > *:nth-child(3) { animation-delay: .16s }

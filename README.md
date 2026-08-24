@@ -177,6 +177,23 @@ phản xạ, còn thứ quyết định thứ hạng vẫn là chỉ số yếu 
 phải tốc độ nghĩ của các đội — đội nào được bấm trước sẽ ăn oan. Mọi đội trả lời đúng đều nhận
 đúng mức cơ bản như nhau.
 
+**Âm thanh — chỉ phát ở máy chiếu, điện thoại các đội hoàn toàn im lặng.**
+
+| Nghe thấy gì | Lúc nào |
+|---|---|
+| Nhạc nền phòng chờ | trang chủ, và màn tạo phòng / phòng chờ / kết thúc của người dẫn |
+| Nhạc nền lúc chơi | các vòng tình huống và màn công bố kết quả |
+| Tiếng thông báo | ngay khi màn công bố câu sự kiện hiện lên |
+| Nhạc riêng của câu sự kiện | suốt vòng lý thuyết và vòng case ông Hùng |
+| Tiếng "tinh" | mỗi khi có thêm một đội chốt đáp án |
+
+Góc trên bên phải có **nút bật/tắt tiếng**. Trình duyệt không cho phát nhạc trước khi bạn chạm
+vào trang, nên nút sẽ **nhấp nháy vàng** và ghi "Bấm để bật tiếng" — chạm vào bất kỳ đâu trên
+trang là nhạc tự lên, không cần bấm đúng nút đó. Lựa chọn tắt tiếng được nhớ lại cho lần sau.
+
+💡 Mở trang chủ và bấm thử một cái **trước giờ thuyết trình** để nhạc sẵn sàng, khỏi loay hoay
+trước cả lớp.
+
 ---
 
 ## 6. Sửa nội dung câu hỏi
