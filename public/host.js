@@ -101,14 +101,17 @@ const handlers = {
     // Đồng hồ chỉ chạy sau khi màn công bố tắt. Server đã cộng intro.ms vào
     // hạn chót nên các đội không bị mất giây trả lời nào.
     if (m.intro) await playEventIntro(m.intro);
+    // Tàn lửa chạy SUỐT vòng sự kiện, không chỉ lúc công bố
+    if (round.type !== 'situation') startEventAmbient(round.type === 'case' ? 'case' : 'theory');
+    else stopEventAmbient();
     startTimer();
   },
 
-  'round:reveal'(m) { clearInterval(tick); renderReveal(m); show('scReveal'); },
+  'round:reveal'(m) { clearInterval(tick); stopEventAmbient(); renderReveal(m); show('scReveal'); },
 
-  'game:over'(m) { clearInterval(tick); renderOver(m.standings, m); show('scOver'); },
+  'game:over'(m) { clearInterval(tick); stopEventAmbient(); renderOver(m.standings, m); show('scOver'); },
 
-  'game:reset'() { show('scLobby'); },
+  'game:reset'() { stopEventAmbient(); show('scLobby'); },
 
   'error'(m) {
     if ($('scSetup').classList.contains('hidden')) alert(m.message);

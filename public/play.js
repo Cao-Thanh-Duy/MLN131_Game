@@ -110,15 +110,18 @@ const handlers = {
     show('scAnswer');
     // Overlay che luôn các nút nên đội không bấm sớm được; server cũng chặn thêm một lớp nữa
     if (m.intro) await playEventIntro(m.intro);
+    // Tàn lửa chạy SUỐT vòng sự kiện, không chỉ lúc công bố
+    if (round.type !== 'situation') startEventAmbient(round.type === 'case' ? 'case' : 'theory');
+    else stopEventAmbient();
     startTimer();
   },
 
   'player:answered'(m) { myAnswer = m.option; renderQuestion(); },
 
-  'round:reveal'(m) { clearInterval(tick); renderResult(m); show('scResult'); },
+  'round:reveal'(m) { clearInterval(tick); stopEventAmbient(); renderResult(m); show('scResult'); },
 
   'game:over'(m) {
-    clearInterval(tick);
+    clearInterval(tick); stopEventAmbient();
     const r = m.myRank;
     setMark('endIcon', String(r), r <= 3 ? 'gold' : '', 'big');
     $('endTitle').textContent = r === 1 ? 'Gia đình cân bằng nhất' : `Xếp hạng ${r}`;
@@ -132,7 +135,7 @@ const handlers = {
   },
 
   'game:reset'() {
-    myAnswer = null; round = null;
+    myAnswer = null; round = null; stopEventAmbient();
     setMark('waitIcon', '↻');
     $('waitTitle').textContent = 'Đã đặt lại';
     $('waitText').textContent = 'Chỉ số về 50. Chờ người dẫn bắt đầu lại.';

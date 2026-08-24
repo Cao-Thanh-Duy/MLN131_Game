@@ -1,58 +1,59 @@
 /* ═══════════════════════════════════════════════════════
-   GIA ĐÌNH HẠNH PHÚC — hệ giao diện "KÍNH NỔI / AURORA"
-   Nền sáng có quầng sáng trôi, bề mặt kính mờ, chiều sâu
-   tạo bằng bóng nhiều lớp + viền sáng trên + nghiêng 3D.
-   Không dùng font ngoài để trang vẫn lên khi wifi lớp yếu.
+   GIA ĐÌNH HẠNH PHÚC — hệ giao diện "ĐÊM HỌC THUẬT"
+   Nền xanh đen sâu, quầng sáng trôi rất nhạt, bề mặt kính
+   tối. Chiều sâu tạo bằng bóng đen nhiều lớp + viền sáng
+   mép trên + quầng màu. Không dùng font ngoài để trang
+   vẫn lên bình thường khi wifi lớp yếu.
    ═══════════════════════════════════════════════════════ */
 
 :root {
   /* --- nền --- */
-  --bg-0: #e9edfb;
-  --bg-1: #f6f8ff;
+  --bg-0: #0a0f1f;
+  --bg-1: #070b16;
 
-  /* --- bề mặt --- */
-  --glass:   rgba(255, 255, 255, .74);
-  --solid:   #ffffff;
-  --sunk:    #f2f4fd;
-  --hair:    rgba(91, 91, 214, .13);   /* viền tóc, luôn hơi ngả tím */
-  --hair-2:  rgba(91, 91, 214, .26);
+  /* --- bề mặt (đều là kính TỐI, không phải giấy trắng) --- */
+  --glass:  rgba(255, 255, 255, .045);
+  --solid:  #111a2e;
+  --sunk:   #0c1424;
+  --hair:   rgba(255, 255, 255, .09);
+  --hair-2: rgba(255, 255, 255, .2);
 
   /* --- chữ --- */
-  --ink:   #171a2e;
-  --ink-2: #5b6180;
-  --ink-3: #9096b4;
+  --ink:   #e9edfb;
+  --ink-2: #a4accb;
+  --ink-3: #6e7797;
   --on-brand: #ffffff;
 
   /* --- thương hiệu --- */
-  --p1: #5b5bd6;   /* chàm  */
-  --p2: #8b5cf6;   /* tím   */
-  --c1: #06b6d4;   /* lơ    */
-  --warm: #f59e0b;
-  --grad: linear-gradient(135deg, var(--p1) 0%, var(--p2) 55%, #a78bfa 100%);
+  --p1: #6366f1;   /* chàm */
+  --p2: #a78bfa;   /* tím  */
+  --c1: #22d3ee;   /* lơ   */
+  --warm: #fbbf24;
+  --grad:   linear-gradient(135deg, var(--p1) 0%, var(--p2) 55%, #c4b5fd 100%);
   --grad-2: linear-gradient(135deg, var(--p1) 0%, var(--c1) 100%);
 
   /* --- bốn phương án: chỉ dùng làm GRADIENT NHẤN, không tô kín thẻ --- */
-  --a1: #7c5cff; --a2: #a78bfa;   /* A tím  */
-  --b1: #0284c7; --b2: #22d3ee;   /* B lơ   */
-  --c1o: #ea580c; --c2: #fbbf24;  /* C cam  */
-  --d1: #059669; --d2: #34d399;   /* D lục  */
+  --a1: #8b5cf6;  --a2: #c4b5fd;   /* A tím */
+  --b1: #0ea5e9;  --b2: #67e8f9;   /* B lơ  */
+  --c1o: #f59e0b; --c2: #fcd34d;   /* C cam */
+  --d1: #10b981;  --d2: #6ee7b7;   /* D lục */
 
   /* --- ba chỉ số --- */
-  --eco: #d97706;
-  --hap: #e11d67;
-  --edu: #0891b2;
+  --eco: #fbbf24;
+  --hap: #fb7185;
+  --edu: #38bdf8;
 
-  --ok:  #059669;
-  --bad: #e11d48;
+  --ok:  #34d399;
+  --bad: #fb7185;
 
-  /* --- chiều sâu: bóng nhiều lớp, tán rộng, đục thấp --- */
-  --sh-1: 0 1px 2px rgba(23, 26, 46, .04), 0 4px 10px rgba(23, 26, 46, .05);
-  --sh-2: 0 2px 4px rgba(23, 26, 46, .04), 0 10px 26px rgba(23, 26, 46, .075);
-  --sh-3: 0 6px 14px rgba(23, 26, 46, .06), 0 24px 54px rgba(23, 26, 46, .11);
-  --sh-4: 0 10px 22px rgba(23, 26, 46, .08), 0 40px 80px rgba(23, 26, 46, .14);
-  --glow: 0 10px 34px rgba(124, 92, 255, .38);
-  /* Viền sáng mảnh ở mép trên — thứ tạo cảm giác "khối" rõ nhất */
-  --edge: inset 0 1px 0 rgba(255, 255, 255, .95);
+  /* --- chiều sâu: trên nền tối, bóng phải ĐEN và sâu --- */
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .5), 0 4px 12px rgba(0, 0, 0, .35);
+  --sh-2: 0 2px 6px rgba(0, 0, 0, .5), 0 12px 30px rgba(0, 0, 0, .42);
+  --sh-3: 0 6px 18px rgba(0, 0, 0, .5), 0 26px 60px rgba(0, 0, 0, .5);
+  --sh-4: 0 10px 26px rgba(0, 0, 0, .55), 0 44px 90px rgba(0, 0, 0, .6);
+  --glow: 0 10px 34px rgba(124, 92, 255, .42);
+  /* Viền sáng mảnh ở mép trên — thứ tạo cảm giác "khối" rõ nhất trên nền tối */
+  --edge: inset 0 1px 0 rgba(255, 255, 255, .1);
 
   --r-sm: 10px;
   --r:    16px;
@@ -80,16 +81,17 @@ body {
   overflow-x: hidden;
 }
 
-/* Quầng sáng aurora trôi chậm phía sau mọi thứ */
+/* Quầng sáng trôi chậm phía sau mọi thứ — trên nền tối phải rất nhạt,
+   đậm một chút là thành loang màu bẩn ngay. */
 body::before {
   content: '';
   position: fixed; inset: -20%;
   z-index: -2;
   background:
-    radial-gradient(38% 42% at 18% 22%, rgba(124, 92, 255, .30), transparent 62%),
-    radial-gradient(34% 38% at 82% 18%, rgba(6, 182, 212, .26), transparent 62%),
-    radial-gradient(44% 46% at 72% 82%, rgba(139, 92, 246, .24), transparent 62%),
-    radial-gradient(32% 34% at 26% 84%, rgba(245, 158, 11, .16), transparent 62%),
+    radial-gradient(38% 42% at 18% 20%, rgba(99, 102, 241, .28), transparent 62%),
+    radial-gradient(34% 38% at 84% 16%, rgba(34, 211, 238, .16), transparent 62%),
+    radial-gradient(46% 48% at 74% 84%, rgba(167, 139, 250, .2), transparent 62%),
+    radial-gradient(30% 32% at 24% 86%, rgba(251, 191, 36, .09), transparent 62%),
     var(--bg-0);
   animation: aurora 26s var(--ease) infinite alternate;
 }
@@ -97,9 +99,9 @@ body::before {
 body::after {
   content: '';
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background-image: radial-gradient(rgba(91, 91, 214, .10) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px);
   background-size: 26px 26px;
-  mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(72% 62% at 50% 40%, #000 28%, transparent 100%);
 }
 @keyframes aurora {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
@@ -115,7 +117,7 @@ button:disabled { cursor: not-allowed; }
 .spacer { flex: 1; }
 
 /* ---------- chữ ---------- */
-h1, h2, h3 { font-weight: 700; letter-spacing: -.022em; margin: 0; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -.022em; margin: 0; color: var(--ink); }
 .serif { font-family: var(--serif); }
 
 .eyebrow {
@@ -129,12 +131,12 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.022em; margin: 0; }
 /* ---------- khung ---------- */
 .wrap { max-width: 1460px; margin: 0 auto; padding: 14px 24px 30px; }
 
-/* Thẻ kính nổi — mặc định của mọi bề mặt */
+/* Thẻ kính tối — mặc định của mọi bề mặt */
 .card {
   background: var(--glass);
-  backdrop-filter: blur(20px) saturate(1.6);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  border: 1px solid rgba(255, 255, 255, .85);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid var(--hair);
   border-radius: var(--r-lg);
   box-shadow: var(--sh-3), var(--edge);
   padding: 24px 28px;
@@ -150,43 +152,50 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.022em; margin: 0; }
 /* ---------- nút ---------- */
 .btn {
   position: relative; overflow: hidden;
-  background: var(--solid); color: var(--ink);
+  background: rgba(255, 255, 255, .06); color: var(--ink);
   border: 1px solid var(--hair);
   font-weight: 650; font-size: .96rem;
   padding: 13px 26px; border-radius: 999px;
   box-shadow: var(--sh-1), var(--edge);
-  transition: transform .32s var(--spring), box-shadow .32s var(--ease), border-color .2s;
+  transition: transform .32s var(--spring), box-shadow .32s var(--ease),
+              border-color .2s, background .2s;
 }
-.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--sh-3), var(--edge); border-color: var(--hair-2); }
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px); background: rgba(255, 255, 255, .1);
+  box-shadow: var(--sh-3), var(--edge); border-color: var(--hair-2);
+}
 .btn:active:not(:disabled) { transform: translateY(0) scale(.985); box-shadow: var(--sh-1); }
-.btn:disabled { opacity: .42; box-shadow: none; }
+.btn:disabled { opacity: .35; box-shadow: none; }
 
 .btn-primary {
   background: var(--grad); color: var(--on-brand); border-color: transparent;
   font-weight: 700; box-shadow: var(--glow), var(--edge);
 }
-.btn-primary:hover:not(:disabled) { box-shadow: 0 14px 42px rgba(124, 92, 255, .5), var(--edge); }
-.btn-primary:disabled { background: #d7dbef; color: #fff; box-shadow: none; }
+.btn-primary:hover:not(:disabled) { background: var(--grad); box-shadow: 0 14px 44px rgba(124, 92, 255, .58), var(--edge); }
+.btn-primary:disabled { background: rgba(255, 255, 255, .07); color: var(--ink-3); box-shadow: none; }
 /* Vệt sáng quét ngang nút chính */
 .btn-primary::after {
   content: ''; position: absolute; inset: 0;
-  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .5) 48%, transparent 62%);
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .42) 48%, transparent 62%);
   transform: translateX(-130%);
   animation: sheen 4.5s var(--ease) infinite;
 }
 @keyframes sheen { 0%, 62% { transform: translateX(-130%) } 88%, 100% { transform: translateX(130%) } }
 
-.btn-ghost { background: rgba(255, 255, 255, .6); color: var(--ink-2); }
+.btn-ghost { background: transparent; color: var(--ink-2); }
 .btn-ghost:hover:not(:disabled) { color: var(--ink); }
 .btn-sm { padding: 9px 18px; font-size: .85rem; }
 
 /* Kết thúc ngay — hành động dứt ván, để chìm để không bấm nhầm */
 .btn-end { background: transparent; color: var(--ink-3); border: 1px dashed var(--hair-2); box-shadow: none; }
-.btn-end:hover:not(:disabled) { color: var(--bad); border-color: var(--bad); border-style: solid; background: rgba(225, 29, 72, .05); }
+.btn-end:hover:not(:disabled) {
+  color: var(--bad); border-color: var(--bad); border-style: solid;
+  background: rgba(251, 113, 133, .1);
+}
 
 /* ---------- bốn phương án ----------
-   KHÔNG tô kín màu như Kahoot nữa: thẻ kính trắng, phân biệt bằng
-   viên chữ cái gradient + quầng sáng màu hắt lên từ dưới. */
+   KHÔNG tô kín màu như Kahoot: thẻ kính tối, phân biệt bằng
+   viên chữ cái gradient + quầng sáng màu hắt lên từ mép dưới. */
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; perspective: 1400px; }
 
 .opt {
@@ -194,54 +203,58 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.022em; margin: 0; }
   display: flex; align-items: center; gap: 18px;
   min-height: 96px; padding: 20px 24px;
   border-radius: var(--r-lg); text-align: left;
-  color: var(--ink); font-size: 1.05rem; font-weight: 600; line-height: 1.45;
-  background: rgba(255, 255, 255, .8);
-  backdrop-filter: blur(16px) saturate(1.5);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  border: 1px solid rgba(255, 255, 255, .9);
+  color: var(--ink); font-size: 1.05rem; font-weight: 550; line-height: 1.45;
+  background: rgba(255, 255, 255, .05);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--hair);
   box-shadow: var(--sh-2), var(--edge);
   transform-style: preserve-3d;
-  transition: transform .38s var(--spring), box-shadow .38s var(--ease), opacity .3s, filter .3s;
+  transition: transform .38s var(--spring), box-shadow .38s var(--ease),
+              opacity .3s, filter .3s, border-color .3s;
 }
 /* Quầng sáng màu riêng của từng phương án, hắt từ mép dưới */
 .opt::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
-  border-radius: inherit; opacity: .5;
-  background: radial-gradient(120% 84% at 50% 118%, var(--tint, var(--p2)) 0%, transparent 68%);
+  border-radius: inherit; opacity: .6;
+  background: radial-gradient(120% 84% at 50% 120%, var(--tint, var(--p2)) 0%, transparent 66%);
   transition: opacity .3s;
 }
-.opt:hover:not(:disabled) { transform: translateY(-5px) rotateX(4deg); box-shadow: var(--sh-4), var(--edge); }
-.opt:hover:not(:disabled)::before { opacity: .85; }
+.opt:hover:not(:disabled) {
+  transform: translateY(-5px) rotateX(4deg);
+  box-shadow: var(--sh-4), var(--edge); border-color: var(--hair-2);
+}
+.opt:hover:not(:disabled)::before { opacity: 1; }
 .opt:active:not(:disabled) { transform: translateY(-1px) scale(.99); }
 
 /* Viên chữ cái — khối gradient nổi, thứ nhận diện chính từ xa */
 .opt .kk {
   flex: 0 0 auto; width: 46px; height: 46px; border-radius: 14px;
   display: grid; place-items: center;
-  font-weight: 800; font-size: 1.2rem; color: #fff;
+  font-weight: 800; font-size: 1.2rem; color: #0b1020;
   background: var(--chip, var(--grad));
-  box-shadow: 0 6px 16px var(--tint, rgba(124, 92, 255, .5)), inset 0 1px 0 rgba(255, 255, 255, .6);
+  box-shadow: 0 6px 20px var(--tint, rgba(124, 92, 255, .5)), inset 0 1px 0 rgba(255, 255, 255, .45);
 }
-.opt .shape { font-size: 1.3rem; flex: 0 0 auto; color: var(--dot, var(--p2)); opacity: .8; }
+.opt .shape { font-size: 1.3rem; flex: 0 0 auto; color: var(--dot, var(--p2)); opacity: .85; }
 
-.opt-A { --tint: rgba(124, 92, 255, .34); --chip: linear-gradient(135deg, var(--a1), var(--a2)); --dot: var(--a1); }
-.opt-B { --tint: rgba(2, 132, 199, .32);  --chip: linear-gradient(135deg, var(--b1), var(--b2)); --dot: var(--b1); }
-.opt-C { --tint: rgba(234, 88, 12, .30);  --chip: linear-gradient(135deg, var(--c1o), var(--c2)); --dot: var(--c1o); }
-.opt-D { --tint: rgba(5, 150, 105, .30);  --chip: linear-gradient(135deg, var(--d1), var(--d2)); --dot: var(--d1); }
+.opt-A { --tint: rgba(139, 92, 246, .4); --chip: linear-gradient(135deg, var(--a1), var(--a2)); --dot: var(--a2); }
+.opt-B { --tint: rgba(14, 165, 233, .38); --chip: linear-gradient(135deg, var(--b1), var(--b2)); --dot: var(--b2); }
+.opt-C { --tint: rgba(245, 158, 11, .34); --chip: linear-gradient(135deg, var(--c1o), var(--c2)); --dot: var(--c2); }
+.opt-D { --tint: rgba(16, 185, 129, .34); --chip: linear-gradient(135deg, var(--d1), var(--d2)); --dot: var(--d2); }
 
-.opt.dim { opacity: .34; filter: grayscale(.75); transform: none; }
+.opt.dim { opacity: .26; filter: grayscale(.8); transform: none; }
 .opt.right {
-  border-color: rgba(5, 150, 105, .55);
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, .22), var(--sh-3), var(--edge);
+  border-color: rgba(52, 211, 153, .6);
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, .2), var(--sh-3), var(--edge);
   animation: rightPulse 1.6s var(--ease) 2;
 }
 .opt.chosen {
-  border-color: rgba(124, 92, 255, .6);
-  box-shadow: 0 0 0 3px rgba(124, 92, 255, .24), var(--sh-3), var(--edge);
+  border-color: rgba(167, 139, 250, .7);
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, .24), var(--sh-3), var(--edge);
 }
 @keyframes rightPulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(5, 150, 105, .22), var(--sh-3), var(--edge) }
-  50%      { box-shadow: 0 0 0 9px rgba(5, 150, 105, .05), var(--sh-4), var(--edge) }
+  0%, 100% { box-shadow: 0 0 0 3px rgba(52, 211, 153, .2), var(--sh-3), var(--edge) }
+  50%      { box-shadow: 0 0 0 10px rgba(52, 211, 153, .05), var(--sh-4), var(--edge) }
 }
 
 /* Nhãn TỐI ƯU / ĐÁP ÁN ĐÚNG */
@@ -249,14 +262,14 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.022em; margin: 0; }
   display: inline-block; margin-left: 8px; vertical-align: middle;
   font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
   padding: 4px 10px; border-radius: 999px;
-  background: rgba(23, 26, 46, .07); color: var(--ink-2);
+  background: rgba(255, 255, 255, .1); color: var(--ink-2);
 }
-.tagmark.gold { background: var(--grad); color: #fff; box-shadow: 0 4px 12px rgba(124, 92, 255, .4); }
+.tagmark.gold { background: var(--grad); color: #0b1020; box-shadow: 0 4px 14px rgba(124, 92, 255, .45); }
 
 /* Badge tác động chỉ số trên thẻ phương án */
 .efx {
   font-size: .76rem; font-weight: 800; white-space: nowrap;
-  background: rgba(255, 255, 255, .85); color: var(--ink-2);
+  background: rgba(0, 0, 0, .3); color: var(--ink-2);
   border: 1px solid var(--hair); border-radius: 999px; padding: 3px 9px;
   font-variant-numeric: tabular-nums;
 }
@@ -265,7 +278,7 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.022em; margin: 0; }
 .stats { display: flex; gap: 12px; }
 .stat {
   flex: 1; position: relative; overflow: hidden;
-  background: var(--solid); border-radius: var(--r);
+  background: var(--sunk); border-radius: var(--r);
   padding: 12px 14px; border: 1px solid var(--hair);
   box-shadow: var(--sh-1), var(--edge);
 }
@@ -277,15 +290,15 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.022em; margin: 0; }
 .stat.eco .val { color: var(--eco); }
 .stat.hap .val { color: var(--hap); }
 .stat.edu .val { color: var(--edu); }
-.bar { height: 7px; border-radius: 99px; background: var(--sunk); overflow: hidden; margin-top: 9px; }
+.bar { height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; margin-top: 9px; }
 .bar > i {
   display: block; height: 100%; border-radius: 99px;
   transition: width .8s var(--spring);
-  box-shadow: 0 0 12px currentColor;
+  box-shadow: 0 0 14px currentColor;
 }
-.stat.eco .bar > i { background: linear-gradient(90deg, #f59e0b, #fbbf24); color: rgba(245, 158, 11, .6); }
-.stat.hap .bar > i { background: linear-gradient(90deg, #e11d67, #fb7185); color: rgba(225, 29, 103, .6); }
-.stat.edu .bar > i { background: linear-gradient(90deg, #0891b2, #22d3ee); color: rgba(8, 145, 178, .6); }
+.stat.eco .bar > i { background: linear-gradient(90deg, #d97706, #fbbf24); color: rgba(251, 191, 36, .7); }
+.stat.hap .bar > i { background: linear-gradient(90deg, #e11d48, #fb7185); color: rgba(251, 113, 133, .7); }
+.stat.edu .bar > i { background: linear-gradient(90deg, #0284c7, #38bdf8); color: rgba(56, 189, 248, .7); }
 
 .delta { font-size: .78rem; font-weight: 800; margin-left: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .up { color: var(--ok); }
@@ -298,9 +311,9 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.022em; margin: 0; }
   background: var(--solid); box-shadow: var(--sh-2), var(--edge); z-index: 0;
 }
 .timer svg { transform: rotate(-90deg); position: relative; z-index: 1; }
-.timer .ring { stroke: var(--sunk); }
+.timer .ring { stroke: rgba(255, 255, 255, .08); }
 .timer .fill { stroke: url(#timerGrad); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
-.timer.warn .fill { stroke: #e11d48; }
+.timer.warn .fill { stroke: #fb7185; }
 .timer.warn { animation: tick 1s var(--ease) infinite; }
 @keyframes tick { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.06) } }
 .timer b {
@@ -312,11 +325,11 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.022em; margin: 0; }
 .pill {
   display: inline-block; padding: 6px 14px; border-radius: 999px;
   font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
-  background: rgba(255, 255, 255, .75); color: var(--ink-2);
+  background: rgba(255, 255, 255, .06); color: var(--ink-2);
   border: 1px solid var(--hair); box-shadow: var(--sh-1), var(--edge);
 }
-.pill.theory { background: var(--grad); color: #fff; border-color: transparent; box-shadow: var(--glow); }
-.pill.case { background: linear-gradient(135deg, #e11d48, #f59e0b); color: #fff; border-color: transparent; box-shadow: 0 8px 24px rgba(225, 29, 72, .4); }
+.pill.theory { background: var(--grad); color: #0b1020; border-color: transparent; box-shadow: var(--glow); }
+.pill.case { background: linear-gradient(135deg, #fb7185, #fbbf24); color: #0b1020; border-color: transparent; box-shadow: 0 8px 26px rgba(251, 113, 133, .42); }
 
 /* ---------- huy hiệu trạng thái (điện thoại) ---------- */
 .mark {
@@ -330,23 +343,24 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.022em; margin: 0; }
   animation: markIn .6s var(--spring) both;
 }
 @keyframes markIn { from { opacity: 0; transform: scale(.6) rotate(-12deg) } to { opacity: 1; transform: none } }
-.mark.ok   { color: var(--ok);  box-shadow: 0 0 0 6px rgba(5, 150, 105, .12), var(--sh-3), var(--edge); }
-.mark.bad  { color: var(--bad); box-shadow: 0 0 0 6px rgba(225, 29, 72, .12), var(--sh-3), var(--edge); }
-.mark.gold { color: #fff; background: var(--grad); border-color: transparent; box-shadow: var(--glow), var(--edge); }
+.mark.ok   { color: var(--ok);  box-shadow: 0 0 0 6px rgba(52, 211, 153, .12), var(--sh-3), var(--edge); }
+.mark.bad  { color: var(--bad); box-shadow: 0 0 0 6px rgba(251, 113, 133, .12), var(--sh-3), var(--edge); }
+.mark.gold { color: #0b1020; background: var(--grad); border-color: transparent; box-shadow: var(--glow), var(--edge); }
 .mark.big  { width: 104px; height: 104px; font-size: 2.8rem; }
 
 /* ---------- hộp liên hệ lý thuyết ---------- */
 .lesson {
   position: relative;
-  background: linear-gradient(135deg, rgba(124, 92, 255, .07), rgba(6, 182, 212, .05));
+  background: linear-gradient(135deg, rgba(99, 102, 241, .13), rgba(34, 211, 238, .07));
   border: 1px solid var(--hair);
   padding: 20px 24px; border-radius: var(--r);
-  line-height: 1.7; font-size: 1rem; color: var(--ink);
+  line-height: 1.7; font-size: 1rem; color: var(--ink-2);
+  box-shadow: var(--sh-1), var(--edge);
 }
-.lesson strong { color: var(--p1); font-weight: 800; }
+.lesson strong { color: var(--p2); font-weight: 800; }
 .lesson blockquote {
   margin: 12px 0 0; padding-left: 16px; border-left: 3px solid var(--p2);
-  font-style: italic; color: var(--ink-2);
+  font-style: italic; color: var(--ink-3);
 }
 .lesson .lh {
   display: block; font-size: .64rem; font-weight: 800; letter-spacing: .2em;
@@ -361,13 +375,12 @@ table.rank th {
   letter-spacing: .14em; text-transform: uppercase; font-weight: 800;
 }
 table.rank td {
-  padding: 11px 10px; background: var(--solid); font-variant-numeric: tabular-nums;
+  padding: 11px 10px; background: rgba(255, 255, 255, .04); font-variant-numeric: tabular-nums;
   border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair);
 }
 table.rank td:first-child { border-left: 1px solid var(--hair); border-radius: var(--r-sm) 0 0 var(--r-sm); }
 table.rank td:last-child  { border-right: 1px solid var(--hair); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
-table.rank tr { transition: transform .3s var(--spring); }
-table.rank tr.top td { background: linear-gradient(135deg, rgba(124, 92, 255, .1), rgba(6, 182, 212, .06)); }
+table.rank tr.top td { background: linear-gradient(135deg, rgba(99, 102, 241, .2), rgba(34, 211, 238, .08)); }
 table.rank tr.top td:first-child { box-shadow: inset 3px 0 0 var(--p2); }
 
 /* ---------- animation dùng chung ---------- */
@@ -391,16 +404,15 @@ table.rank tr.top td:first-child { box-shadow: inset 3px 0 0 var(--p2); }
   *, body::before { animation: none !important; transition: none !important; }
 }
 
-/* ---------- màn công bố câu sự kiện (eventfx.js) ---------- */
+/* ═══════════ MÀN CÔNG BỐ CÂU SỰ KIỆN (eventfx.js) ═══════════ */
 .evfx {
   position: fixed; inset: 0; z-index: 999;
   display: grid; place-items: center;
-  /* Đục hẳn và TỐI: hé nền là lộ màn vòng trước, mà nền tối thì pháo hoa mới nổi */
-  background: radial-gradient(120% 100% at 50% 40%, #241b4d 0%, #0d0a1f 70%);
+  background: radial-gradient(120% 100% at 50% 40%, #241b4d 0%, #05070f 72%);
   animation: evIn .34s var(--ease) both;
 }
 .evfx-out { animation: evOut .34s var(--ease) both; }
-@keyframes evIn  { from { opacity: 0; backdrop-filter: blur(0) } to { opacity: 1 } }
+@keyframes evIn  { from { opacity: 0 } to { opacity: 1 } }
 @keyframes evOut { from { opacity: 1 } to { opacity: 0 } }
 
 .evfx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -424,7 +436,7 @@ table.rank tr.top td:first-child { box-shadow: inset 3px 0 0 var(--p2); }
   animation: evPop .55s .18s var(--spring) both;
 }
 .evfx-case .evfx-eyebrow { color: #fda4af; }
-.evfx-case .evfx-title { text-shadow: 0 0 60px rgba(244, 63, 94, .65); }
+.evfx-case .evfx-title { text-shadow: 0 0 60px rgba(251, 113, 133, .65); }
 
 /* Vòng xung kích lan ra từ tâm */
 .evfx-in::before {
@@ -432,22 +444,56 @@ table.rank tr.top td:first-child { box-shadow: inset 3px 0 0 var(--p2); }
   margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(167, 139, 250, .7);
   animation: shock 1.5s var(--ease) .1s 2 both;
 }
-@keyframes shock {
-  from { opacity: .9; transform: scale(.2) }
-  to   { opacity: 0;  transform: scale(7) }
-}
+@keyframes shock { from { opacity: .9; transform: scale(.2) } to { opacity: 0; transform: scale(7) } }
 @keyframes evPop { from { opacity: 0; transform: translateY(22px) scale(.94) } to { opacity: 1; transform: none } }
 
-/* Vòng sự kiện vẫn phải nhận ra được SAU khi overlay tắt */
+/* ═══════════ HIỆU ỨNG CHẠY SUỐT VÒNG SỰ KIỆN ═══════════
+   Overlay công bố tắt rồi thì vòng sự kiện vẫn phải "sống":
+   1. tàn lửa bay lên (canvas .ev-amb, do eventfx.js vẽ)
+   2. viền gradient chảy quanh khu vực câu hỏi
+   3. quầng sáng thở ra thở vào  */
+
+/* 1. Lớp tàn lửa — bay Ở TRƯỚC nội dung.
+   Để phía sau thì thẻ phương án che gần hết, chỉ lọt vài hạt qua khe,
+   nhìn từ cuối lớp coi như không thấy gì. */
+.ev-amb {
+  position: fixed; inset: 0; z-index: 5;
+  /* canvas là replaced element: inset:0 KHÔNG kéo giãn nó như div,
+     thiếu width/height là nó nằm bẹp 300×150px ở góc trên trái. */
+  width: 100%; height: 100%;
+  pointer-events: none; opacity: 0;
+  transition: opacity .8s var(--ease);
+}
+.ev-amb.on { opacity: 1; }
+/* Nội dung nằm trên nền nhưng dưới lớp tàn lửa */
+.wrap, .topbar, .phone, .topline { position: relative; z-index: 1; }
+
+/* 2 + 3. Khung của vòng sự kiện */
 .ev-on { position: relative; }
 .ev-on::before {
   content: ''; position: absolute; inset: -14px -18px; border-radius: var(--r-xl);
-  background: linear-gradient(135deg, rgba(124, 92, 255, .13), rgba(6, 182, 212, .1));
-  border: 1px solid rgba(124, 92, 255, .3);
-  pointer-events: none; z-index: -1;
-  animation: evGlow 3s var(--ease) infinite;
+  padding: 1.5px; pointer-events: none; z-index: -1;
+  /* Viền gradient chảy: tô gradient rồi khoét ruột bằng mask */
+  background: linear-gradient(90deg, var(--p1), var(--p2), var(--c1), var(--p2), var(--p1));
+  background-size: 300% 100%;
+  animation: flowBorder 5s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
 }
-@keyframes evGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 92, 255, .22) }
-  50%      { box-shadow: 0 0 42px 6px rgba(124, 92, 255, .16) }
+.ev-on::after {
+  content: ''; position: absolute; inset: -14px -18px; border-radius: var(--r-xl);
+  pointer-events: none; z-index: -2;
+  background: radial-gradient(60% 50% at 50% 0%, rgba(167, 139, 250, .16), transparent 70%);
+  animation: evBreathe 3.4s var(--ease) infinite;
+}
+@keyframes flowBorder { from { background-position: 0% 50% } to { background-position: 300% 50% } }
+@keyframes evBreathe { 0%, 100% { opacity: .45 } 50% { opacity: 1 } }
+
+/* Vòng sự kiện: viên chữ cái đập nhẹ theo nhịp cho khớp không khí */
+.ev-on .opt .kk { animation: kkPulse 2.6s var(--ease) infinite; }
+@keyframes kkPulse {
+  0%, 100% { box-shadow: 0 6px 20px var(--tint), inset 0 1px 0 rgba(255, 255, 255, .45) }
+  50%      { box-shadow: 0 6px 30px var(--tint), 0 0 0 4px rgba(255, 255, 255, .06), inset 0 1px 0 rgba(255, 255, 255, .45) }
 }

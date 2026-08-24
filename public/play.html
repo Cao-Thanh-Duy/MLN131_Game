@@ -18,14 +18,14 @@
     background: var(--glass);
     backdrop-filter: blur(20px) saturate(1.6);
     -webkit-backdrop-filter: blur(20px) saturate(1.6);
-    border: 1px solid rgba(255, 255, 255, .9);
+    border: 1px solid var(--hair);
     box-shadow: var(--sh-2), var(--edge);
   }
   .topline #who { color: var(--ink); font-weight: 750; }
   .topline #roundLbl { font-variant-numeric: tabular-nums; color: var(--ink-3); }
   .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--warm); flex: 0 0 auto; }
-  .dot.on  { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .2); }
-  .dot.off { background: #e11d48; box-shadow: 0 0 0 3px rgba(225, 29, 72, .2); }
+  .dot.on  { background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .22); }
+  .dot.off { background: #fb7185; box-shadow: 0 0 0 3px rgba(251, 113, 133, .22); }
 
   label.fld {
     display: block; font-size: .64rem; font-weight: 800; color: var(--ink-3);
@@ -38,8 +38,8 @@
     transition: border-color .2s, box-shadow .2s, background .2s;
   }
   input[type=text]:focus {
-    background: #fff; border-color: var(--p2);
-    box-shadow: 0 0 0 4px rgba(139, 92, 246, .16);
+    background: var(--solid); border-color: var(--p2);
+    box-shadow: 0 0 0 4px rgba(167, 139, 250, .22);
   }
   #inCode {
     text-transform: uppercase; letter-spacing: .3em; font-weight: 800;
@@ -51,7 +51,7 @@
     flex-direction: column; justify-content: center; align-items: center;
     text-align: center; min-height: 0; font-size: .92rem; padding: 14px 11px; gap: 10px;
   }
-  /* Viên chữ cái là thứ DUY NHẤT phân biệt 4 phương án trên nền thẻ trắng —
+  /* Viên chữ cái là thứ DUY NHẤT phân biệt 4 phương án trên thẻ kính tối —
      đừng ẩn nó đi, đội sẽ không biết mình đang bấm phương án nào. */
   .opts-phone .opt .kk { width: 42px; height: 42px; font-size: 1.1rem; border-radius: 14px; }
   .opts-phone .opt .shape { display: none; }
@@ -65,8 +65,8 @@
   .big p { margin: 0; color: var(--ink-2); line-height: 1.65; font-size: .92rem; }
 
   .err {
-    color: #9f1239; background: rgba(225, 29, 72, .09);
-    border: 1px solid rgba(225, 29, 72, .28);
+    color: #fecdd3; background: rgba(251, 113, 133, .12);
+    border: 1px solid rgba(251, 113, 133, .34);
     padding: 12px 15px; border-radius: var(--r); font-weight: 600; font-size: .87rem; margin-bottom: 16px;
   }
 

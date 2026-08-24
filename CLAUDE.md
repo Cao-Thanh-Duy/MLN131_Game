@@ -57,16 +57,18 @@ môn **MLN131 — Chương 7: Vấn đề gia đình trong thời kỳ quá đ�
 
 ---
 
-## Giao diện — "kính nổi / aurora"
+## Giao diện — "đêm học thuật"
 
-Nền sáng có quầng sáng trôi, bề mặt kính mờ, chiều sâu tạo bằng **bóng nhiều lớp + viền sáng
-mép trên + nghiêng 3D khi tương tác**. Toàn bộ token ở `:root` trong `public/style.css`.
+Nền xanh đen sâu có quầng sáng trôi rất nhạt, bề mặt kính tối, chiều sâu tạo bằng **bóng đen
+nhiều lớp + viền sáng mép trên + nghiêng 3D khi tương tác**. Toàn bộ token ở `:root` trong
+`public/style.css`.
 **Sửa màu thì sửa biến, đừng ghi mã màu thẳng vào component.**
 
 | Nhóm | Biến | Dùng ở đâu |
 |---|---|---|
-| Nền | `--bg-0` `--bg-1` + `body::before` quầng aurora | nền trang |
-| Bề mặt | `--glass` kính mờ · `--solid` đặc · `--sunk` ô chìm · `--hair` viền | `.card`, `.panel`, `.opt` |
+| Nền | `--bg-0` `--bg-1` + `body::before` quầng sáng | nền trang |
+| Bề mặt | `--glass` kính tối · `--solid` đặc · `--sunk` ô chìm · `--hair` viền | `.card`, `.panel`, `.opt` |
+| Chữ | `--ink` chính · `--ink-2` phụ · `--ink-3` mờ | mọi chỗ có chữ |
 | Thương hiệu | `--grad` (chàm→tím) · `--grad-2` (chàm→lơ) | nút chính, `.eyebrow`, điểm số, hạng 1 |
 | Chiều sâu | `--sh-1`…`--sh-4` · `--glow` · `--edge` | mọi bề mặt nổi |
 | Ba chỉ số | `--eco` `--hap` `--edu` | thanh chỉ số, cột bảng |
@@ -84,6 +86,8 @@ mép trên + nghiêng 3D khi tương tác**. Toàn bộ token ở `:root` trong 
   giác "khối" rõ nhất. Bóng luôn đi kèm `--edge` trong cùng một `box-shadow`.
 - **Chuyển động có nảy.** Dùng `--spring` cho tương tác, `--ease` cho chuyển cảnh.
   `.stagger` cho lưới vào theo bậc thang. Mọi animation đã tắt dưới `prefers-reduced-motion`.
+- **Nền tối thì bóng phải ĐEN** (`--sh-*` dùng `rgba(0,0,0,…)`). Bóng ngả xanh trên nền tối
+  không nhìn thấy gì, phân tầng sẽ phẳng lì.
 - **Chữ Việt cần line-height rộng hơn Latin** (dấu chồng `ộ ế ữ` dễ bị cắt, nhất là khi dùng
   `background-clip:text`). Tiêu đề để tối thiểu ~1.2. Xem thêm bẫy #5 về font.
 - **Emoji chỉ ở chỗ có chức năng:** 💰❤️📚 cho ba chỉ số và avatar đội. Icon còn lại là SVG inline.
@@ -158,7 +162,25 @@ thấy màn hình vòng trước, và đồng hồ sẽ chạy sai vì `deadline
 Chặn 2 lớp: overlay che nút bấm, **và** server từ chối `player:answer` / `host:answer` khi
 `Date.now() < room.introUntil`. Đừng bỏ lớp server — client có thể bị F5 giữa chừng.
 
-Vòng sự kiện giữ class `.ev-on` (viền vàng) suốt vòng để nhận ra cả sau khi overlay tắt.
+**Hiệu ứng chạy SUỐT vòng sự kiện** (không chỉ lúc công bố) gồm 3 lớp:
+
+| Lớp | Ở đâu |
+|---|---|
+| Tàn lửa bay lên | canvas `.ev-amb` — `startEventAmbient()` / `stopEventAmbient()` trong `eventfx.js` |
+| Viền gradient chảy quanh câu hỏi | `.ev-on::before` — gradient + `mask-composite` khoét ruột |
+| Quầng thở + viên chữ cái đập nhịp | `.ev-on::after` và `.ev-on .opt .kk` |
+
+Client bật lớp tàn lửa ngay sau khi overlay tắt và **tắt ở `round:reveal` / `game:over` /
+`game:reset`** — quên tắt là điện thoại chạy canvas cả buổi, nóng máy và tụt pin.
+
+⚠️ Hai bẫy đã gặp ở lớp tàn lửa:
+
+- `.ev-amb` là **canvas**, tức replaced element: `inset: 0` KHÔNG kéo giãn nó như `div`.
+  Phải ghi rõ `width: 100%; height: 100%`, không thì canvas nằm bẹp 300×150px ở góc trên trái.
+- Lớp này để `z-index: 5`, tức **nằm trước nội dung**. Để phía sau thì thẻ phương án che gần hết,
+  nhìn từ cuối lớp coi như không thấy gì.
+
+Vòng sự kiện giữ class `.ev-on` suốt vòng để nhận ra cả sau khi overlay tắt.
 
 ---
 

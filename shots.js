@@ -74,8 +74,11 @@ async function launch() {
   await w(1400);                       // giữa màn công bố, lúc pháo hoa đang nở
   await shot(host, 's8a-event-intro.png');
   await shot(phones[0], 's8b-phone-event.png');
-  await w(2200);                       // overlay tắt, còn lại viền vàng nhận biết
+  await w(2200);                       // overlay vừa tắt
   await shot(host, 's8c-event-question.png');
+  await w(4000);                       // giữa vòng: tàn lửa + viền chảy đang chạy
+  await shot(host, 's8d-event-ambient.png');
+  await shot(phones[0], 's8e-phone-ambient.png');
   await host.click('#btnReveal'); await w(700);
   await shot(host, 's8-theory-reveal.png');
 
